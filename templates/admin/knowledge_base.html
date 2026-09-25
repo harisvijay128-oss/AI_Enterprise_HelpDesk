@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+
+{% block title %}Knowledge Base Management | Admin Portal{% endblock %}
+{% block body_class %}bg-admin-page{% endblock %}
+
+{% block content %}
+<div class="py-3">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <span class="badge bg-primary-subtle text-primary fw-semibold px-2 py-1 mb-1">
+                <i class="bi bi-cpu me-1"></i> Phase 3: RAG Knowledge Engine
+            </span>
+            <h3 class="fw-bold text-dark mb-1">Enterprise Knowledge Base Management</h3>
+            <p class="text-muted small mb-0">
+                Curate troubleshooting procedures, manage vector search articles, and track self-service resolution analytics.
+            </p>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <button class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#newArticleModal">
+                <i class="bi bi-plus-circle me-1"></i> New Troubleshooting Article
+            </button>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Metric Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="metric-label">Total Articles</div>
+                        <div class="metric-value">{{ metrics.total }}</div>
+                    </div>
+                    <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-journal-text"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="metric-label">Active In Search</div>
+                        <div class="metric-value text-success">{{ metrics.active }}</div>
+                    </div>
+                    <div class="stat-icon bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="metric-label">Total Consultations</div>
+                        <div class="metric-value text-info">{{ metrics.views }}</div>
+                    </div>
+                    <div class="stat-icon bg-info bg-opacity-10 text-info">
+                        <i class="bi bi-eye-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="metric-label">Helpful Confirmations</div>
+                        <div class="metric-value text-warning">{{ metrics.helpful }}</div>
+                    </div>
+                    <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                        <i class="bi bi-hand-thumbs-up-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter and Search Bar -->
+    <div class="card card-enterprise p-3.5 mb-4">
+        <form method="GET" action="{{ url_for('admin.knowledge_base') }}" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" value="{{ search_query }}" class="form-control border-start-0 ps-0" placeholder="Search by title, keyword, symptom, or KB code...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select name="category" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Categories ({{ categories|length }})</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100 fw-semibold rounded-pill">
+                    <i class="bi bi-funnel me-1"></i> Filter
+                </button>
+                {% if search_query or category_filter %}
+                    <a href="{{ url_for('admin.knowledge_base') }}" class="btn btn-outline-secondary rounded-pill px-3" title="Clear Filters">
+                        <i class="bi bi-x-circle"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Articles Table Card -->
+    <div class="card card-enterprise overflow-hidden">
+        {% if articles %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small text-uppercase text-muted">
+                        <tr>
+                            <th class="ps-4">Code</th>
+                            <th>Article Title</th>
+                            <th>Category</th>
+                            <th>Symptoms / Issue</th>
+                            <th class="text-center">Views</th>
+                            <th class="text-center">Helpful</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for art in articles %}
+                            <tr class="{% if not art.is_active %}opacity-50 bg-light{% endif %}">
+                                <td class="ps-4">
+                                    <span class="badge bg-secondary-subtle text-secondary font-monospace">{{ art.kb_code }}</span>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-dark">{{ art.title }}</div>
+                                    <div class="text-muted small text-truncate" style="max-width: 280px;">
+                                        <i class="bi bi-tags me-1"></i>{{ art.keywords }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary-subtle text-primary px-2 py-1">{{ art.category }}</span>
+                                </td>
+                                <td>
+                                    <div class="text-muted small text-truncate" style="max-width: 240px;" title="{{ art.symptoms }}">
+                                        {{ art.symptoms or 'Standard issue profile' }}
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-dark border">{{ art.views_count }}</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-success border">
+                                        <i class="bi bi-hand-thumbs-up me-1"></i>{{ art.helpful_count }}
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    {% if art.is_active %}
+                                        <span class="badge bg-success-subtle text-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-danger-subtle text-danger">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group btn-group-sm">
+                                        <!-- View Steps Button -->
+                                        <button type="button" class="btn btn-outline-info" title="View Resolution Steps"
+                                                onclick="viewStepsModal('{{ art.kb_code|e }}', '{{ art.title|e }}', {{ art.steps_list|tojson|e }})">
+                                            <i class="bi bi-list-ol"></i>
+                                        </button>
+                                        <!-- Edit Button -->
+                                        <button type="button" class="btn btn-outline-secondary" title="Edit Article"
+                                                onclick="editArticleModal({{ art.id }}, '{{ art.kb_code|e }}', '{{ art.title|e }}', '{{ art.category|e }}', '{{ art.keywords|e }}', '{{ art.symptoms|e }}', {{ art.steps_list|tojson|e }})">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <!-- Toggle Status Form -->
+                                        <form method="POST" action="{{ url_for('admin.toggle_knowledge_article', article_id=art.id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-outline-warning" title="Toggle Active/Inactive">
+                                                <i class="bi {% if art.is_active %}bi-toggle-on text-success{% else %}bi-toggle-off text-muted{% endif %}"></i>
+                                            </button>
+                                        </form>
+                                        <!-- Delete Form -->
+                                        <form method="POST" action="{{ url_for('admin.delete_knowledge_article', article_id=art.id) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete article {{ art.kb_code }}?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-outline-danger" title="Delete Article">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-journal-x fs-1 text-secondary mb-2 d-block"></i>
+                <h5 class="fw-bold text-dark">No Knowledge Base Articles Found</h5>
+                <p class="small mb-3">No articles match your current search or category filter.</p>
+                <a href="{{ url_for('admin.knowledge_base') }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                    Reset Filter
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: View Resolution Steps               -->
+<!-- ========================================== -->
+<div class="modal fade" id="viewStepsModal" tabindex="-1" aria-labelledby="viewStepsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom bg-light">
+                <div>
+                    <span id="viewStepsCode" class="badge bg-secondary-subtle text-secondary font-monospace me-2"></span>
+                    <h5 class="modal-title fw-bold d-inline" id="viewStepsTitle">Approved Resolution Steps</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <h6 class="fw-semibold text-muted text-uppercase small mb-3">Troubleshooting Sequence Delivered by AI Chatbot:</h6>
+                <ol id="viewStepsList" class="list-group list-group-numbered mb-0"></ol>
+            </div>
+            <div class="modal-footer border-top bg-light">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: Create New Article                  -->
+<!-- ========================================== -->
+<div class="modal fade" id="newArticleModal" tabindex="-1" aria-labelledby="newArticleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form method="POST" action="{{ url_for('admin.create_knowledge_article') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header border-bottom bg-light">
+                    <h5 class="modal-title fw-bold" id="newArticleModalLabel">
+                        <i class="bi bi-journal-plus text-primary me-2"></i>Add Troubleshooting Knowledge Article
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold small">Article Title <span class="text-danger">*</span></label>
+                            <input type="text" name="title" class="form-control" placeholder="e.g. Cisco AnyConnect VPN Connection Error" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Category <span class="text-danger">*</span></label>
+                            <input type="text" name="category" class="form-control" placeholder="e.g. Network, Hardware, Security" required list="categorySuggestions">
+                            <datalist id="categorySuggestions">
+                                {% for cat in categories %}
+                                    <option value="{{ cat }}"></option>
+                                {% endfor %}
+                            </datalist>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">KB Code <span class="text-muted">(Optional)</span></label>
+                            <input type="text" name="kb_code" class="form-control" placeholder="e.g. KB-NET-015 (Auto-generated if blank)">
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold small">Keywords <span class="text-muted">(Comma separated)</span></label>
+                            <input type="text" name="keywords" class="form-control" placeholder="e.g. vpn, tunnel, ssl, timeout, authentication">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Symptoms & Problem Description</label>
+                            <input type="text" name="symptoms" class="form-control" placeholder="e.g. User cannot establish secure tunnel when working remotely.">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Approved Resolution Steps <span class="text-danger">*</span> <span class="text-muted">(One step per line)</span></label>
+                            <textarea name="resolution_steps" class="form-control font-monospace small" rows="5" placeholder="1. Verify local internet connection.&#10;2. Clear cached credentials in Credential Manager.&#10;3. Restart the AnyConnect Agent service." required></textarea>
+                            <div class="form-text small">Each line will be rendered as a discrete resolution step for the RAG AI engine.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top bg-light">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">Save & Re-Index</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: Edit Existing Article               -->
+<!-- ========================================== -->
+<div class="modal fade" id="editArticleModal" tabindex="-1" aria-labelledby="editArticleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form id="editArticleForm" method="POST" action="">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header border-bottom bg-light">
+                    <h5 class="modal-title fw-bold" id="editArticleModalLabel">
+                        <i class="bi bi-pencil-square text-primary me-2"></i>Edit Knowledge Article
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold small">Article Title <span class="text-danger">*</span></label>
+                            <input type="text" id="editTitle" name="title" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Category <span class="text-danger">*</span></label>
+                            <input type="text" id="editCategory" name="category" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Keywords</label>
+                            <input type="text" id="editKeywords" name="keywords" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Symptoms & Problem Description</label>
+                            <input type="text" id="editSymptoms" name="symptoms" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Approved Resolution Steps <span class="text-danger">*</span> <span class="text-muted">(One step per line)</span></label>
+                            <textarea id="editSteps" name="resolution_steps" class="form-control font-monospace small" rows="5" required></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top bg-light">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function viewStepsModal(code, title, steps) {
+    document.getElementById("viewStepsCode").textContent = code;
+    document.getElementById("viewStepsTitle").textContent = title;
+    const listEl = document.getElementById("viewStepsList");
+    listEl.innerHTML = "";
+    if (Array.isArray(steps) && steps.length > 0) {
+        steps.forEach(step => {
+            const li = document.createElement("li");
+            li.className = "list-group-item d-flex justify-content-between align-items-start border-0 border-bottom py-2";
+            li.textContent = step;
+            listEl.appendChild(li);
+        });
+    } else {
+        const li = document.createElement("li");
+        li.className = "list-group-item text-muted";
+        li.textContent = "No resolution steps defined.";
+        listEl.appendChild(li);
+    }
+    new bootstrap.Modal(document.getElementById("viewStepsModal")).show();
+}
+
+function editArticleModal(id, code, title, category, keywords, symptoms, steps) {
+    document.getElementById("editArticleForm").action = "/admin/knowledge-base/" + id + "/edit";
+    document.getElementById("editTitle").value = title || "";
+    document.getElementById("editCategory").value = category || "";
+    document.getElementById("editKeywords").value = keywords || "";
+    document.getElementById("editSymptoms").value = symptoms || "";
+    
+    if (Array.isArray(steps)) {
+        document.getElementById("editSteps").value = steps.join("\n");
+    } else {
+        document.getElementById("editSteps").value = steps || "";
+    }
+    new bootstrap.Modal(document.getElementById("editArticleModal")).show();
+}
+</script>
+{% endblock %}

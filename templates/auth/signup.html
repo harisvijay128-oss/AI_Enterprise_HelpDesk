@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Employee Registration | Phoenix Softech Enterprise Help Desk{% endblock %}
+{% block body_class %}bg-auth-page{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-7 col-lg-6">
+        <div class="card card-enterprise auth-card-enterprise p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary mx-auto mb-3 rounded-circle" style="width: 56px; height: 56px;">
+                    <i class="bi bi-person-plus-fill fs-3"></i>
+                </div>
+                <span class="badge bg-primary-subtle text-primary fw-semibold px-2.5 py-1 mb-2">Phoenix Softech Onboarding</span>
+                <h2 class="fw-bold text-dark mb-1">Employee Registration</h2>
+                <p class="text-muted small mb-0">Submit your corporate details to request access to the internal enterprise portal</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.signup') }}" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label for="full_name" class="form-label small fw-semibold">Full Legal Name</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-person"></i></span>
+                        <input type="text" class="form-control border-start-0 ps-0" id="full_name" name="full_name" placeholder="e.g. John Doe" required autofocus>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="email" class="form-label small fw-semibold">Corporate Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control border-start-0 ps-0" id="email" name="email" placeholder="john.doe@company.local" required autocomplete="email">
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="department" class="form-label small fw-semibold">Department / Business Unit</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-building"></i></span>
+                            <input type="text" class="form-control border-start-0 ps-0" id="department" name="department" placeholder="e.g. Engineering, Sales, HR">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="password" class="form-label small fw-semibold">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-key"></i></span>
+                            <input type="password" class="form-control border-start-0 border-end-0 ps-0" id="password" name="password" placeholder="Min 8 characters" required autocomplete="new-password">
+                            <button class="btn btn-light border border-start-0 text-muted password-toggle-btn" type="button" data-target="password" title="Toggle visibility">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="confirm_password" class="form-label small fw-semibold">Confirm Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-shield-check"></i></span>
+                            <input type="password" class="form-control border-start-0 border-end-0 ps-0" id="confirm_password" name="confirm_password" placeholder="Repeat password" required autocomplete="new-password">
+                            <button class="btn btn-light border border-start-0 text-muted password-toggle-btn" type="button" data-target="confirm_password" title="Toggle visibility">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Credential Validation Checklist -->
+                <div class="card bg-light border p-3 mb-4 rounded-3 small">
+                    <div class="fw-semibold text-dark mb-2 d-flex align-items-center">
+                        <i class="bi bi-shield-check text-primary me-2"></i> Password Security Requirements:
+                    </div>
+                    <div class="row g-2 text-muted" id="passwordChecklist">
+                        <div class="col-sm-6" id="ruleLength"><i class="bi bi-x-circle text-danger me-1"></i> Minimum 8 characters</div>
+                        <div class="col-sm-6" id="ruleCase"><i class="bi bi-x-circle text-danger me-1"></i> Uppercase &amp; Lowercase</div>
+                        <div class="col-sm-6" id="ruleNumber"><i class="bi bi-x-circle text-danger me-1"></i> At least 1 number (0-9)</div>
+                        <div class="col-sm-6" id="ruleSpecial"><i class="bi bi-x-circle text-danger me-1"></i> Special symbol (!@#$%^&*)</div>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning py-2.5 small d-flex align-items-center mb-4 border-warning-subtle rounded-3">
+                    <i class="bi bi-clock-history me-2 fs-5 text-warning"></i>
+                    <div>New registrations are marked as <strong>PENDING</strong> and require manager/admin verification before sign in is granted.</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2.5 rounded-pill fw-semibold shadow-sm mb-3" id="submitBtn">
+                    <i class="bi bi-person-check-fill me-1"></i> Register Account
+                </button>
+
+                <div class="text-center small text-muted">
+                    Already have an employee account?
+                    <a href="{{ url_for('auth.signin') }}" class="text-primary fw-semibold text-decoration-none">Sign In</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

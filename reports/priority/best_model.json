@@ -1,0 +1,24 @@
+{
+    "target": "priority",
+    "best_model": "word_char_tfidf_linear_svm",
+    "model_file": "D:\\Haris\\Mini Project\\AI_Enterprise_HelpDesk\\models\\priority_model.pkl",
+    "selection_metric": "macro_f1",
+    "metrics": {
+        "target": "priority",
+        "model": "word_char_tfidf_linear_svm",
+        "accuracy": 0.680658,
+        "precision_macro": 0.673289,
+        "recall_macro": 0.663551,
+        "f1_macro": 0.667661,
+        "f1_weighted": 0.679516,
+        "test_samples": 5718
+    },
+    "random_state": 42,
+    "test_size": 0.2,
+    "training_features": "subject + body + type + tags + optional business_type + optional language",
+    "excluded_features": [
+        "answer",
+        "queue",
+        "priority"
+    ]
+}

@@ -1,0 +1,19 @@
+Target: queue
+Model: tfidf_logistic_regression
+
+                                 precision    recall  f1-score   support
+
+           Billing and Payments       0.79      0.76      0.77       558
+               Customer Service       0.47      0.53      0.50       854
+                General Inquiry       0.52      0.51      0.51        81
+                Human Resources       0.53      0.43      0.47       115
+                     IT Support       0.46      0.56      0.51       687
+                Product Support       0.51      0.45      0.48      1050
+          Returns and Exchanges       0.52      0.59      0.55       287
+            Sales and Pre-Sales       0.41      0.55      0.47       184
+Service Outages and Maintenance       0.58      0.81      0.68       230
+              Technical Support       0.63      0.52      0.57      1672
+
+                       accuracy                           0.55      5718
+                      macro avg       0.54      0.57      0.55      5718
+                   weighted avg       0.56      0.55      0.55      5718

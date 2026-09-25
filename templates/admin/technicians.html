@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}Technician Management | Admin Portal{% endblock %}
+{% block body_class %}bg-admin-page{% endblock %}
+
+{% block content %}
+<div class="py-3">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <span class="badge bg-danger-subtle text-danger fw-semibold px-2.5 py-1 mb-1">
+                <i class="bi bi-people-fill me-1"></i> Staff Administration
+            </span>
+            <h3 class="fw-bold text-dark mb-1">Support Technician Roster</h3>
+            <p class="text-muted small mb-0">Manage technical personnel, assign department specialties, and toggle technician access.</p>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <a href="{{ url_for('admin.create_technician') }}" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm fw-semibold">
+                <i class="bi bi-person-plus-fill me-1"></i> Add New Technician
+            </a>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Metrics Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="metric-label">Total Technicians</div>
+                        <div class="metric-value">{{ technicians|length }}</div>
+                    </div>
+                    <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="metric-label">Phoenix Softech Staff</div>
+                        <div class="metric-value text-primary">
+                            {{ technicians|selectattr('technician_type', 'equalto', 'INTERNAL')|list|length }}
+                        </div>
+                    </div>
+                    <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-building"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="metric-label">Third-Party Specialists</div>
+                        <div class="metric-value text-warning">
+                            {{ technicians|selectattr('technician_type', 'equalto', 'THIRD_PARTY')|list|length }}
+                        </div>
+                    </div>
+                    <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                        <i class="bi bi-tools"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="card card-enterprise p-3 mb-4">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" id="tableSearchInput" class="form-control border-start-0 ps-0" placeholder="Search technicians by name, department, or email...">
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-7 text-md-end text-muted small align-self-center">
+                Showing <strong>{{ technicians|length }}</strong> technician records
+            </div>
+        </div>
+    </div>
+
+    <!-- Table & Mobile Card View Container -->
+    <div class="card card-enterprise overflow-hidden">
+        {% if technicians %}
+            <!-- Desktop Table View -->
+            <div class="table-responsive d-none d-md-block">
+                <table class="table table-hover align-middle mb-0 table-searchable">
+                    <thead class="table-light small text-uppercase text-muted">
+                        <tr>
+                            <th class="ps-4">Technician</th>
+                            <th>Affiliation &amp; Company</th>
+                            <th>Email Address</th>
+                            <th>Staff ID</th>
+                            <th>Specialization / Dept</th>
+                            <th>Status</th>
+                            <th>Created Date</th>
+                            <th class="text-end pe-4">Access Control</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tech in technicians %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="stat-icon {% if tech.technician_type == 'THIRD_PARTY' %}bg-warning bg-opacity-10 text-warning{% else %}bg-primary bg-opacity-10 text-primary{% endif %} me-2.5 rounded-circle" style="width: 36px; height: 36px; font-size: 0.95rem;">
+                                            <i class="bi {% if tech.technician_type == 'THIRD_PARTY' %}bi-tools{% else %}bi-person-badge{% endif %}"></i>
+                                        </div>
+                                        <div>
+                                            <strong class="text-dark d-block">{{ tech.full_name }}</strong>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if tech.technician_type == 'THIRD_PARTY' %}
+                                        <span class="badge bg-warning-subtle text-dark border border-warning-subtle py-1 px-2">
+                                            <i class="bi bi-briefcase me-1"></i>Third-Party: {{ tech.organization or 'External Vendor' }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle py-1 px-2">
+                                            <i class="bi bi-building me-1"></i>Phoenix Softech Staff
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td><span class="small font-monospace text-muted">{{ tech.email }}</span></td>
+                                <td><span class="small font-monospace text-dark">{{ tech.employee_id or '—' }}</span></td>
+                                <td><span class="badge bg-light text-dark border">{{ tech.department or 'General IT' }}</span></td>
+                                <td>
+                                    {% if tech.status == 'ACTIVE' %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary border">Suspended</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-muted">{{ tech.created_at.strftime('%b %d, %Y') if tech.created_at else '—' }}</td>
+                                <td class="text-end pe-4">
+                                    {% if tech.status == 'ACTIVE' %}
+                                        <form method="POST" action="{{ url_for('admin.suspend_technician', user_id=tech.id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button class="btn btn-outline-warning text-dark btn-sm rounded-pill px-3" type="submit">
+                                                <i class="bi bi-pause-circle me-1"></i> Suspend
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <form method="POST" action="{{ url_for('admin.activate_technician', user_id=tech.id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button class="btn btn-outline-success btn-sm rounded-pill px-3" type="submit">
+                                                <i class="bi bi-play-circle me-1"></i> Activate
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mobile Card View (<768px) -->
+            <div class="d-md-none p-3 vstack gap-3">
+                {% for tech in technicians %}
+                    <div class="card p-3 border rounded-3 bg-light mobile-ticket-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong class="text-dark">{{ tech.full_name }}</strong>
+                            {% if tech.status == 'ACTIVE' %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary border">Suspended</span>
+                            {% endif %}
+                        </div>
+                        <div class="mb-2">
+                            {% if tech.technician_type == 'THIRD_PARTY' %}
+                                <span class="badge bg-warning-subtle text-dark border border-warning-subtle py-1 px-2 small">
+                                    <i class="bi bi-briefcase me-1"></i>{{ tech.organization or 'Vendor' }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle py-1 px-2 small">
+                                    <i class="bi bi-building me-1"></i>Phoenix Softech Staff
+                                </span>
+                            {% endif %}
+                        </div>
+                        <div class="small text-muted font-monospace mb-1">{{ tech.email }}</div>
+                        <div class="d-flex justify-content-between align-items-center small text-muted mb-3">
+                            <span><i class="bi bi-tag me-1"></i>{{ tech.department or 'General' }}</span>
+                            <span>ID: {{ tech.employee_id or '—' }}</span>
+                        </div>
+                        <div>
+                            {% if tech.status == 'ACTIVE' %}
+                                <form method="POST" action="{{ url_for('admin.suspend_technician', user_id=tech.id) }}" class="w-100">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="btn btn-outline-warning text-dark btn-sm w-100 rounded-pill" type="submit">
+                                        <i class="bi bi-pause-circle me-1"></i> Suspend Access
+                                    </button>
+                                </form>
+                            {% else %}
+                                <form method="POST" action="{{ url_for('admin.activate_technician', user_id=tech.id) }}" class="w-100">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="btn btn-outline-success btn-sm w-100 rounded-pill" type="submit">
+                                        <i class="bi bi-play-circle me-1"></i> Activate Access
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-tools fs-2 d-block mb-2 text-muted opacity-50"></i>
+                No technicians registered yet.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

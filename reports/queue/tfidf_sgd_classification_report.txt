@@ -1,0 +1,19 @@
+Target: queue
+Model: tfidf_sgd
+
+                                 precision    recall  f1-score   support
+
+           Billing and Payments       0.86      0.82      0.84       558
+               Customer Service       0.57      0.62      0.60       854
+                General Inquiry       0.79      0.54      0.64        81
+                Human Resources       0.65      0.51      0.57       115
+                     IT Support       0.54      0.63      0.58       687
+                Product Support       0.57      0.57      0.57      1050
+          Returns and Exchanges       0.65      0.58      0.61       287
+            Sales and Pre-Sales       0.54      0.55      0.55       184
+Service Outages and Maintenance       0.77      0.77      0.77       230
+              Technical Support       0.67      0.65      0.66      1672
+
+                       accuracy                           0.64      5718
+                      macro avg       0.66      0.62      0.64      5718
+                   weighted avg       0.64      0.64      0.64      5718

@@ -1,0 +1,26 @@
+{
+    "project": "AI-Powered Enterprise Help Desk",
+    "dataset": "tickets.csv",
+    "split": {
+        "training": "80%",
+        "testing": "20%",
+        "random_state": 42,
+        "stratified": true
+    },
+    "queue": {
+        "best_model": "word_char_tfidf_linear_svm",
+        "accuracy": 0.657048,
+        "precision_macro": 0.691412,
+        "recall_macro": 0.636936,
+        "f1_macro": 0.659817,
+        "f1_weighted": 0.657092
+    },
+    "priority": {
+        "best_model": "word_char_tfidf_linear_svm",
+        "accuracy": 0.680658,
+        "precision_macro": 0.673289,
+        "recall_macro": 0.663551,
+        "f1_macro": 0.667661,
+        "f1_weighted": 0.679516
+    }
+}

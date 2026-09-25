@@ -1,0 +1,11 @@
+Flask
+Flask-MySQLdb
+python-dotenv
+Werkzeug
+email-validator
+mysqlclient
+joblib
+scikit-learn
+pandas
+numpy
+google-generativeai

@@ -1,0 +1,12 @@
+Target: priority
+Model: tfidf_sgd
+
+              precision    recall  f1-score   support
+
+        high       0.69      0.72      0.71      2236
+         low       0.62      0.59      0.60      1179
+      medium       0.67      0.66      0.67      2303
+
+    accuracy                           0.67      5718
+   macro avg       0.66      0.66      0.66      5718
+weighted avg       0.67      0.67      0.67      5718

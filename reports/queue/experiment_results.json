@@ -1,0 +1,52 @@
+[
+    {
+        "target": "queue",
+        "model": "word_char_tfidf_linear_svm",
+        "accuracy": 0.657048,
+        "precision_macro": 0.691412,
+        "recall_macro": 0.636936,
+        "f1_macro": 0.659817,
+        "f1_weighted": 0.657092,
+        "test_samples": 5718
+    },
+    {
+        "target": "queue",
+        "model": "tfidf_linear_svm",
+        "accuracy": 0.647779,
+        "precision_macro": 0.671195,
+        "recall_macro": 0.629813,
+        "f1_macro": 0.646981,
+        "f1_weighted": 0.647815,
+        "test_samples": 5718
+    },
+    {
+        "target": "queue",
+        "model": "tfidf_sgd",
+        "accuracy": 0.637111,
+        "precision_macro": 0.661116,
+        "recall_macro": 0.623349,
+        "f1_macro": 0.638529,
+        "f1_weighted": 0.638245,
+        "test_samples": 5718
+    },
+    {
+        "target": "queue",
+        "model": "tfidf_logistic_regression",
+        "accuracy": 0.552466,
+        "precision_macro": 0.541244,
+        "recall_macro": 0.570746,
+        "f1_macro": 0.550948,
+        "f1_weighted": 0.552915,
+        "test_samples": 5718
+    },
+    {
+        "target": "queue",
+        "model": "tfidf_complement_nb",
+        "accuracy": 0.503323,
+        "precision_macro": 0.689501,
+        "recall_macro": 0.381875,
+        "f1_macro": 0.432224,
+        "f1_weighted": 0.485198,
+        "test_samples": 5718
+    }
+]

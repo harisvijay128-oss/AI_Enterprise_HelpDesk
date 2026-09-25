@@ -1,0 +1,293 @@
+/* ============================================================
+   PHOENIX SOFTECH - ENTERPRISE BACKGROUND IMAGERY SYSTEM
+   AI + Enterprise IT Support + Machine Learning + Security
+   Responsive | Accessible (WCAG AAA) | Optimized WebP & Fallbacks
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. LANDING PAGE HERO BANNER
+   Strongest visual AI identity with deep navy gradient overlay
+   ------------------------------------------------------------ */
+.hero-landing-banner {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    color: #ffffff;
+    box-shadow: 0 16px 36px -10px rgba(15, 23, 42, 0.4);
+    background-color: #071226;
+    background-image:
+        linear-gradient(
+            135deg,
+            rgba(7, 18, 38, 0.88) 0%,
+            rgba(15, 23, 42, 0.84) 50%,
+            rgba(11, 27, 61, 0.90) 100%
+        ),
+        url("../images/hero-ai.webp");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    padding: 3.5rem 2.5rem;
+    margin-bottom: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Fallback for browsers without WebP support */
+.no-webp .hero-landing-banner {
+    background-image:
+        linear-gradient(
+            135deg,
+            rgba(7, 18, 38, 0.88) 0%,
+            rgba(15, 23, 42, 0.84) 50%,
+            rgba(11, 27, 61, 0.90) 100%
+        ),
+        url("../images/hero-ai.jpg");
+}
+
+.hero-landing-banner .hero-title {
+    color: #ffffff;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+}
+
+.hero-landing-banner .hero-lead {
+    color: #cbd5e1;
+    font-size: 1.15rem;
+    line-height: 1.65;
+}
+
+/* ------------------------------------------------------------
+   2. AUTHENTICATION PAGES (Login, Register, Password Recovery)
+   Professional dark technology theme, form remains focus
+   ------------------------------------------------------------ */
+body.bg-auth-page {
+    background-color: #071226 !important;
+    background-image:
+        linear-gradient(
+            145deg,
+            rgba(7, 18, 38, 0.88) 0%,
+            rgba(15, 23, 42, 0.92) 100%
+        ),
+        url("../images/auth-tech.webp") !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+}
+
+.no-webp body.bg-auth-page {
+    background-image:
+        linear-gradient(
+            145deg,
+            rgba(7, 18, 38, 0.88) 0%,
+            rgba(15, 23, 42, 0.92) 100%
+        ),
+        url("../images/auth-tech.jpg") !important;
+}
+
+.auth-card-enterprise {
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* ------------------------------------------------------------
+   3. EMPLOYEE DASHBOARD
+   Soft, welcoming, very subtle cloud technology background
+   ------------------------------------------------------------ */
+body.bg-employee-page {
+    background-color: var(--bg-page) !important;
+    background-image:
+        linear-gradient(
+            180deg,
+            rgba(248, 250, 252, 0.94) 0%,
+            rgba(248, 250, 252, 0.97) 100%
+        ),
+        url("../images/dashboard-network.webp") !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+}
+
+.no-webp body.bg-employee-page {
+    background-image:
+        linear-gradient(
+            180deg,
+            rgba(248, 250, 252, 0.94) 0%,
+            rgba(248, 250, 252, 0.97) 100%
+        ),
+        url("../images/dashboard-network.jpg") !important;
+}
+
+/* ------------------------------------------------------------
+   4. AI CHATBOT INTERACTION VIEWPORT
+   Abstract AI neural network ambient background behind chat
+   ------------------------------------------------------------ */
+.chat-card.bg-chatbot-card {
+    background-color: #ffffff;
+    position: relative;
+    overflow: hidden;
+}
+
+.chat-messages.bg-chatbot-surface {
+    background-color: #f8fafc;
+    background-image:
+        linear-gradient(
+            180deg,
+            rgba(248, 250, 252, 0.92) 0%,
+            rgba(248, 250, 252, 0.96) 100%
+        ),
+        url("../images/chatbot-ai.webp");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.no-webp .chat-messages.bg-chatbot-surface {
+    background-image:
+        linear-gradient(
+            180deg,
+            rgba(248, 250, 252, 0.92) 0%,
+            rgba(248, 250, 252, 0.96) 100%
+        ),
+        url("../images/chatbot-ai.jpg");
+}
+
+/* Chat bubble clarity & subtle glass treatment */
+.bubble-assistant {
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(226, 232, 240, 0.9) !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+}
+
+/* ------------------------------------------------------------
+   5. TECHNICIAN DASHBOARD
+   Subtle IT infrastructure & hardware engineering background
+   ------------------------------------------------------------ */
+body.bg-technician-page {
+    background-color: var(--bg-page) !important;
+    background-image:
+        linear-gradient(
+            180deg,
+            rgba(248, 250, 252, 0.93) 0%,
+            rgba(248, 250, 252, 0.96) 100%
+        ),
+        url("../images/technician-it.webp") !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+}
+
+.no-webp body.bg-technician-page {
+    background-image:
+        linear-gradient(
+            180deg,
+            rgba(248, 250, 252, 0.93) 0%,
+            rgba(248, 250, 252, 0.96) 100%
+        ),
+        url("../images/technician-it.jpg") !important;
+}
+
+/* ------------------------------------------------------------
+   6. ADMIN DASHBOARD & EXECUTIVE REPORTS
+   Subtle enterprise data mesh & analytics intelligence backdrop
+   ------------------------------------------------------------ */
+body.bg-admin-page {
+    background-color: var(--bg-page) !important;
+    background-image:
+        linear-gradient(
+            180deg,
+            rgba(248, 250, 252, 0.93) 0%,
+            rgba(248, 250, 252, 0.97) 100%
+        ),
+        url("../images/admin-data.webp") !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+}
+
+.no-webp body.bg-admin-page {
+    background-image:
+        linear-gradient(
+            180deg,
+            rgba(248, 250, 252, 0.93) 0%,
+            rgba(248, 250, 252, 0.97) 100%
+        ),
+        url("../images/admin-data.jpg") !important;
+}
+
+/* ------------------------------------------------------------
+   7. TICKETS & INVENTORY PAGES
+   Minimal vector network pattern prioritizing data readability
+   ------------------------------------------------------------ */
+body.bg-tickets-page {
+    background-color: var(--bg-page) !important;
+    background-image:
+        linear-gradient(
+            180deg,
+            rgba(248, 250, 252, 0.96) 0%,
+            rgba(248, 250, 252, 0.98) 100%
+        ),
+        url("../images/abstract-network.svg") !important;
+    background-repeat: repeat !important;
+    background-size: 80px 80px !important;
+}
+
+/* ------------------------------------------------------------
+   8. GLASS & SUBTLE TRANSLUCENCY UTILITIES
+   Used selectively for high-level cards
+   ------------------------------------------------------------ */
+.glass-panel-dark {
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);
+}
+
+.glass-panel-light {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+}
+
+/* ------------------------------------------------------------
+   9. MOBILE PERFORMANCE & VIEWPORT ADAPTATIONS
+   ------------------------------------------------------------ */
+@media (max-width: 768px) {
+    /* Avoid fixed background repaint lag on mobile devices */
+    body.bg-auth-page,
+    body.bg-employee-page,
+    body.bg-technician-page,
+    body.bg-admin-page {
+        background-attachment: scroll !important;
+    }
+
+    .hero-landing-banner {
+        padding: 2.25rem 1.25rem;
+        background-position: 70% center;
+    }
+}
+
+/* ------------------------------------------------------------
+   10. REDUCED MOTION SUPPORT (WCAG)
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+    .hero-landing-banner,
+    body.bg-auth-page,
+    body.bg-employee-page,
+    body.bg-technician-page,
+    body.bg-admin-page {
+        background-attachment: scroll !important;
+    }
+}

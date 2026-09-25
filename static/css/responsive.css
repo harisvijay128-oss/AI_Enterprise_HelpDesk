@@ -1,0 +1,127 @@
+/* ============================================================
+   PHOENIX SOFTECH - RESPONSIVE & ADAPTIVE STYLES
+   Mobile Viewports (320px - 768px) | Tablet (768px - 1024px)
+   Table-to-Card Transformation | Reduced Motion Accessibility
+   ============================================================ */
+
+/* Mobile Card Layout for Support Tickets */
+@media (max-width: 767.98px) {
+    /* Hide desktop table header on small mobile screens */
+    .table-responsive-cards thead {
+        display: none;
+    }
+
+    .table-responsive-cards tbody,
+    .table-responsive-cards tr,
+    .table-responsive-cards td {
+        display: block;
+        width: 100%;
+    }
+
+    .table-responsive-cards tr {
+        background: #ffffff;
+        border: 1px solid var(--surface-border);
+        border-radius: var(--radius-lg);
+        padding: 1.15rem;
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow-subtle);
+    }
+
+    .table-responsive-cards td {
+        padding: 0.4rem 0 !important;
+        border: none !important;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: right;
+    }
+
+    .table-responsive-cards td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        font-size: 0.775rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--text-muted);
+        text-align: left;
+        margin-right: 1rem;
+    }
+
+    /* Stepper conversion to vertical stack on mobile */
+    .ticket-stepper {
+        flex-direction: column;
+        gap: 1.25rem;
+        align-items: flex-start;
+        margin-left: 0.5rem;
+    }
+
+    .ticket-stepper::before {
+        left: 20px;
+        top: 20px;
+        bottom: 20px;
+        width: 3px;
+        height: auto;
+    }
+
+    .step-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        text-align: left;
+    }
+
+    .step-circle {
+        margin: 0;
+        width: 38px;
+        height: 38px;
+        font-size: 0.85rem;
+    }
+
+    /* Mobile Chat Viewport */
+    .chat-card {
+        height: calc(100vh - 180px);
+        min-height: 480px;
+    }
+
+    .message-row {
+        max-width: 95%;
+    }
+
+    /* Mobile Typography Scaling */
+    h1.display-4 {
+        font-size: 2rem !important;
+    }
+
+    h2 {
+        font-size: 1.45rem !important;
+    }
+
+    .stat-card {
+        padding: 1rem;
+    }
+
+    .metric-value {
+        font-size: 1.65rem;
+    }
+}
+
+/* Tablet adjustments (768px - 991.98px) */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .chat-card {
+        height: 580px;
+    }
+
+    .message-row {
+        max-width: 90%;
+    }
+}
+
+/* Accessible Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

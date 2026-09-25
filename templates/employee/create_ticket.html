@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Create Ticket | AI Enterprise Help Desk{% endblock %}
+{% block body_class %}bg-tickets-page{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3">
+    <div class="col-lg-8">
+        <!-- AI Chatbot Recommendation Banner -->
+        <div class="card card-enterprise p-3 mb-4 border-start border-4 border-primary bg-white">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon bg-primary bg-opacity-10 text-primary me-3 rounded-circle" style="width: 44px; height: 44px;">
+                        <i class="bi bi-robot fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold text-dark mb-0.5">Want instant automated troubleshooting?</h6>
+                        <p class="small text-muted mb-0">Our AI Chatbot can resolve common VPN, Wi-Fi, printer, and software issues in seconds without waiting for a technician.</p>
+                    </div>
+                </div>
+                <a href="{{ url_for('chatbot.index') }}" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm">
+                    <i class="bi bi-chat-dots-fill me-1"></i> Launch AI Assistant
+                </a>
+            </div>
+        </div>
+
+        <div class="card card-enterprise p-4 p-md-5">
+            <div class="mb-4 pb-2 border-bottom">
+                <span class="badge bg-primary-subtle text-primary fw-semibold px-2.5 py-1 mb-1">Support Request</span>
+                <h3 class="fw-bold text-dark mb-1">Create a Support Ticket</h3>
+                <p class="text-muted small mb-0">Submit an issue directly to our IT queue. Use our trained ML model to auto-classify queue and priority.</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('employee.create') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label for="subject" class="form-label small fw-semibold">Subject / Title</label>
+                    <input type="text" class="form-control" id="subject" name="subject" maxlength="255" placeholder="Brief summary of the technical problem..." required autofocus>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label small fw-semibold">Issue Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="5" placeholder="Provide detailed symptoms, error codes, affected hardware, or steps taken..." required></textarea>
+                </div>
+
+                <!-- Auto-Classify Trigger -->
+                <div class="mb-4 d-flex align-items-center gap-3">
+                    <button type="button" class="btn btn-outline-primary rounded-pill px-3 fw-semibold btn-sm" id="btnAutoPredict">
+                        <i class="bi bi-magic me-1"></i> Auto-Classify with Machine Learning
+                    </button>
+                    <span id="predictStatus" class="small text-muted"></span>
+                </div>
+
+                <!-- Live Prediction Banner -->
+                <div id="mlPredictionBanner" class="card p-3 mb-4 bg-light border border-info-subtle rounded-3" style="display: none;">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-cpu-fill text-primary me-2"></i>
+                        <span class="fw-bold small text-uppercase text-dark">Scikit-Learn Calibrated Prediction</span>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-sm-6">
+                            <div class="bg-white p-2.5 rounded border small">
+                                <span class="text-muted d-block" style="font-size: 0.75rem;">Suggested Queue:</span>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong class="fs-6 text-dark" id="bannerQueueVal">—</strong>
+                                    <span class="badge bg-primary-subtle text-primary" id="bannerQueueConf">Confidence: —</span>
+                                </div>
+                                <div class="confidence-bar mt-1">
+                                    <div class="confidence-bar-fill" id="bannerQueueBar" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="bg-white p-2.5 rounded border small">
+                                <span class="text-muted d-block" style="font-size: 0.75rem;">Predicted Priority:</span>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong class="fs-6 text-dark" id="bannerPrioVal">—</strong>
+                                    <span class="badge bg-danger-subtle text-danger" id="bannerPrioConf">Confidence: —</span>
+                                </div>
+                                <div class="confidence-bar mt-1">
+                                    <div class="confidence-bar-fill" id="bannerPrioBar" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label for="queue" class="form-label small fw-semibold">Support Queue / Department</label>
+                        <select class="form-select" id="queue" name="queue" required>
+                            <option value="">Choose department queue...</option>
+                            <option value="IT Support">IT Support</option>
+                            <option value="Technical Support">Technical Support</option>
+                            <option value="Network">Network</option>
+                            <option value="Hardware">Hardware</option>
+                            <option value="Software">Software</option>
+                            <option value="Billing and Payments">Billing and Payments</option>
+                            <option value="Customer Service">Customer Service</option>
+                            <option value="Human Resources">Human Resources</option>
+                            <option value="Product Support">Product Support</option>
+                            <option value="Service Outages and Maintenance">Service Outages and Maintenance</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="priority" class="form-label small fw-semibold">Priority Level</label>
+                        <select class="form-select" id="priority" name="priority" required>
+                            <option value="LOW">Low</option>
+                            <option value="MEDIUM" selected>Medium (Standard)</option>
+                            <option value="HIGH">High (Urgent)</option>
+                            <option value="CRITICAL">Critical (System Down)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <a href="{{ url_for('employee.tickets') }}" class="btn btn-outline-secondary rounded-pill px-4">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm">
+                        <i class="bi bi-send-fill me-1"></i> Submit Support Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const btnAutoPredict = document.getElementById("btnAutoPredict");
+    const predictStatus = document.getElementById("predictStatus");
+    const banner = document.getElementById("mlPredictionBanner");
+    const bannerQueueVal = document.getElementById("bannerQueueVal");
+    const bannerQueueConf = document.getElementById("bannerQueueConf");
+    const bannerQueueBar = document.getElementById("bannerQueueBar");
+    const bannerPrioVal = document.getElementById("bannerPrioVal");
+    const bannerPrioConf = document.getElementById("bannerPrioConf");
+    const bannerPrioBar = document.getElementById("bannerPrioBar");
+    const queueSelect = document.getElementById("queue");
+    const prioSelect = document.getElementById("priority");
+
+    btnAutoPredict.addEventListener("click", async () => {
+        const subject = document.getElementById("subject").value.trim();
+        const description = document.getElementById("description").value.trim();
+
+        if (!subject && !description) {
+            predictStatus.textContent = "Please fill in subject or description first.";
+            predictStatus.className = "small text-danger";
+            return;
+        }
+
+        btnAutoPredict.disabled = true;
+        predictStatus.innerHTML = `<span class="spinner-border spinner-border-sm me-1" role="status"></span> Classifying with ML model...`;
+        predictStatus.className = "small text-primary";
+
+        try {
+            const resp = await fetch("{{ url_for('employee.api_predict') }}", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ subject, description })
+            });
+
+            const data = await resp.json();
+            if (data.success) {
+                const qPct = Math.round(data.queue_confidence * 100);
+                const pPct = Math.round(data.priority_confidence * 100);
+
+                bannerQueueVal.textContent = data.queue;
+                bannerQueueConf.textContent = qPct + "% confidence";
+                if (bannerQueueBar) bannerQueueBar.style.width = qPct + "%";
+
+                bannerPrioVal.textContent = data.priority;
+                bannerPrioConf.textContent = pPct + "% confidence";
+                if (bannerPrioBar) bannerPrioBar.style.width = pPct + "%";
+
+                banner.style.display = "block";
+
+                // Auto-select predicted queue if matched
+                for (let i = 0; i < queueSelect.options.length; i++) {
+                    if (queueSelect.options[i].value.toLowerCase() === data.queue.toLowerCase()) {
+                        queueSelect.selectedIndex = i;
+                        break;
+                    }
+                }
+                // Auto-select priority
+                prioSelect.value = data.priority;
+
+                predictStatus.innerHTML = `<i class="bi bi-check-circle-fill text-success"></i> Auto-classified!`;
+                predictStatus.className = "small text-success";
+            } else {
+                predictStatus.textContent = "Prediction error: " + (data.error || "failed");
+                predictStatus.className = "small text-danger";
+            }
+        } catch (err) {
+            predictStatus.textContent = "Could not run ML classification.";
+            predictStatus.className = "small text-danger";
+        } finally {
+            btnAutoPredict.disabled = false;
+        }
+    });
+});
+</script>
+{% endblock %}

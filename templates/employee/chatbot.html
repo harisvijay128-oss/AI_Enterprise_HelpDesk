@@ -1,0 +1,456 @@
+{% extends "base.html" %}
+
+{% block title %}AI Help Desk Chatbot | Enterprise Support{% endblock %}
+{% block body_class %}bg-employee-page{% endblock %}
+
+{% block content %}
+<div class="py-3">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+            <span class="badge bg-primary-subtle text-primary fw-semibold px-2 py-1 mb-1">
+                <i class="bi bi-robot me-1"></i> RAG + Google Gemini Assistant
+            </span>
+            <h3 class="fw-bold text-dark mb-1">AI Help Desk Assistant</h3>
+            <p class="text-muted small mb-0">Describe technical symptoms to get instant verified troubleshooting steps from our enterprise knowledge base.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2 mt-2 mt-md-0">
+            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2">
+                <span class="spinner-grow spinner-grow-sm text-success me-1" role="status" style="width: 8px; height: 8px;"></span> AI Assistant Online
+            </span>
+            <form method="POST" action="{{ url_for('chatbot.new_session') }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Reset Conversation
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Chat Window -->
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="chat-card shadow-sm bg-chatbot-card">
+                <!-- Chat Messages Stream -->
+                <div class="chat-messages bg-chatbot-surface" id="chatMessages">
+                    {% if not messages %}
+                        <div class="message-row ai">
+                            <div class="chat-avatar ai-avatar shadow-sm">
+                                <i class="bi bi-robot"></i>
+                            </div>
+                            <div class="message-bubble shadow-sm">
+                                <p class="mb-2"><strong>Hello, {{ session.get('full_name') }}!</strong></p>
+                                <p class="mb-2">I am your organization's AI Help Desk Assistant. I can diagnose workplace technology issues and guide you through approved solutions for:</p>
+                                <ul class="mb-2 ps-3 small">
+                                    <li>Wi-Fi, Ethernet &amp; Network connectivity drops</li>
+                                    <li>Enterprise VPN &amp; MFA token authentication</li>
+                                    <li>Office 365, Outlook, and Teams audio/video issues</li>
+                                    <li>Network printers and hardware peripherals</li>
+                                    <li>Domain password resets &amp; account unlock procedures</li>
+                                    <li>Dual monitors, USB-C docking stations &amp; display drivers</li>
+                                </ul>
+                                <p class="mb-0 small text-muted">Type your issue in the box below to begin troubleshooting!</p>
+                            </div>
+                        </div>
+                    {% else %}
+                        {% for msg in messages %}
+                            <div class="message-row {{ 'employee' if msg.sender == 'EMPLOYEE' else 'ai' }}">
+                                <div class="chat-avatar {{ 'user-avatar' if msg.sender == 'EMPLOYEE' else 'ai-avatar' }} shadow-sm">
+                                    <i class="bi bi-{{ 'person-fill' if msg.sender == 'EMPLOYEE' else 'robot' }}"></i>
+                                </div>
+                                <div class="message-bubble shadow-sm">
+                                    <div class="message-content">{{ msg.message | replace('\n', '<br>') | safe }}</div>
+                                    <span class="message-time">{{ msg.created_at.strftime('%I:%M %p') }}</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Typing Indicator -->
+                    <div id="typingIndicator" class="message-row ai" style="display: none;">
+                        <div class="chat-avatar ai-avatar shadow-sm">
+                            <i class="bi bi-robot"></i>
+                        </div>
+                        <div class="message-bubble typing-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Footer & Input -->
+                <div class="chat-footer">
+                    <!-- Quick Prompt Suggestions -->
+                    <div class="chat-quick-actions">
+                        <span class="small text-muted me-1 align-self-center"><i class="bi bi-lightbulb text-warning"></i> Suggestions:</span>
+                        <button type="button" class="quick-btn" data-text="My Wi-Fi keeps disconnecting with no internet access.">Wi-Fi Disconnecting</button>
+                        <button type="button" class="quick-btn" data-text="VPN connection error: Authentication failed with MFA.">VPN MFA Failure</button>
+                        <button type="button" class="quick-btn" data-text="Outlook says disconnected and won't send or receive emails.">Outlook Disconnected</button>
+                        <button type="button" class="quick-btn" data-text="Printer has a paper jam and queue is stuck.">Printer Error</button>
+                    </div>
+
+                    <!-- Input Form -->
+                    <form id="chatForm" class="d-flex gap-2 mb-3">
+                        <input type="hidden" id="sessionId" value="{{ chat_session.id }}">
+                        <textarea id="userInput" class="form-control rounded-3" placeholder="Ask a question, say hello, or describe an IT problem (e.g. 'Hi', 'VPN is timing out', 'Printer paper jam')..." rows="2" required style="resize: none; font-size: 0.95rem;"></textarea>
+                        <button type="submit" class="btn btn-primary rounded-3 px-4 d-flex align-items-center justify-content-center" id="sendBtn" style="min-width: 90px;">
+                            <i class="bi bi-send-fill fs-5"></i>
+                        </button>
+                    </form>
+
+                    <!-- Escalation & Resolution Actions -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center pt-2 border-top gap-2">
+                        <div class="small text-muted">
+                            <i class="bi bi-info-circle me-1"></i> Issue still persisting? Escalate directly to create a routed support ticket.
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3" id="btnResolved">
+                                <i class="bi bi-check-circle me-1"></i> Problem Solved!
+                            </button>
+                            <button type="button" class="btn btn-outline-warning text-dark btn-sm rounded-pill px-3 fw-semibold" id="btnEscalate">
+                                <i class="bi bi-ticket-detailed me-1"></i> Escalate to Ticket
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap 5 Modal: Employee ML Confirmation Modal -->
+<div class="modal fade" id="escalationModal" tabindex="-1" aria-labelledby="escalationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom px-4 py-3 bg-light">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon bg-primary bg-opacity-10 text-primary me-2 rounded-circle" style="width: 38px; height: 38px;">
+                        <i class="bi bi-cpu-fill"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-dark mb-0" id="escalationModalLabel">Review &amp; Confirm AI Support Ticket</h5>
+                        <div class="small text-muted">Inspect Machine Learning predictions before ticket routing</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <!-- Loading State -->
+                <div id="mlLoadingState" class="text-center py-5">
+                    <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+                    <h6 class="fw-bold text-dark">Analyzing conversation with Machine Learning...</h6>
+                    <p class="text-muted small">Computing Word+Char TF-IDF vectors and calibrating confidence scores.</p>
+                </div>
+
+                <!-- Confirmation Form -->
+                <form id="confirmTicketForm" method="POST" action="{{ url_for('chatbot.confirm_ticket') }}" style="display: none;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="session_id" value="{{ chat_session.id }}">
+                    <input type="hidden" id="aiSolutionInput" name="ai_solution">
+                    <input type="hidden" id="mlQueueConfInput" name="queue_confidence">
+                    <input type="hidden" id="mlPrioConfInput" name="priority_confidence">
+
+                    <!-- ML Prediction Card -->
+                    <div class="card bg-primary bg-opacity-10 border-primary-subtle rounded-3 p-3 mb-4">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-cpu-fill text-primary me-2 fs-5"></i>
+                            <span class="fw-bold small text-uppercase text-primary">AI Ticket Prediction (Scikit-Learn Inference)</span>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <div class="bg-white p-3 rounded-3 border small">
+                                    <div class="text-muted mb-1 fw-semibold">Support Queue:</div>
+                                    <strong class="fs-6 text-dark d-block" id="modalQueuePredicted">—</strong>
+                                    <div class="d-flex justify-content-between align-items-center mt-2">
+                                        <span class="badge bg-primary-subtle text-primary" id="modalQueueBadge">Confidence: —</span>
+                                    </div>
+                                    <div class="confidence-bar mt-2">
+                                        <div class="confidence-bar-fill bg-primary" id="modalQueueBar" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="bg-white p-3 rounded-3 border small">
+                                    <div class="text-muted mb-1 fw-semibold">Urgency Priority:</div>
+                                    <strong class="fs-6 text-dark d-block" id="modalPrioPredicted">—</strong>
+                                    <div class="d-flex justify-content-between align-items-center mt-2">
+                                        <span class="badge bg-danger-subtle text-danger" id="modalPrioBadge">Confidence: —</span>
+                                    </div>
+                                    <div class="confidence-bar mt-2">
+                                        <div class="confidence-bar-fill bg-danger" id="modalPrioBar" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="modalSubject" class="form-label small fw-semibold">Ticket Subject / Title</label>
+                        <input type="text" class="form-control" id="modalSubject" name="subject" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="modalDescription" class="form-label small fw-semibold">Ticket Description</label>
+                        <textarea class="form-control" id="modalDescription" name="description" rows="4" required></textarea>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="modalQueueSelect" class="form-label small fw-semibold">Assigned Queue (Editable)</label>
+                            <select class="form-select" id="modalQueueSelect" name="queue" required>
+                                {% for q in available_queues %}
+                                    <option value="{{ q }}">{{ q }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="modalPrioritySelect" class="form-label small fw-semibold">Priority Level (Editable)</label>
+                            <select class="form-select" id="modalPrioritySelect" name="priority" required>
+                                <option value="LOW">Low</option>
+                                <option value="MEDIUM">Medium</option>
+                                <option value="HIGH">High</option>
+                                <option value="CRITICAL">Critical</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- AI Troubleshooting History Preview -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold text-muted">Automated AI Troubleshooting Attempted</label>
+                        <div id="modalAiSolutionPreview" class="p-3 bg-light border rounded-3 small text-muted font-monospace" style="max-height: 120px; overflow-y: auto;">
+                            No solutions recorded.
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm">
+                            <i class="bi bi-check2-circle me-1"></i> Confirm &amp; Submit Ticket
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const chatMessages = document.getElementById("chatMessages");
+    const chatForm = document.getElementById("chatForm");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const sessionId = document.getElementById("sessionId").value;
+    const typingIndicator = document.getElementById("typingIndicator");
+
+    const btnResolved = document.getElementById("btnResolved");
+    const btnEscalate = document.getElementById("btnEscalate");
+
+    // Modal elements (Bootstrap 5 Modal instance)
+    const modalEl = document.getElementById("escalationModal");
+    const bsModal = new bootstrap.Modal(modalEl);
+    const mlLoadingState = document.getElementById("mlLoadingState");
+    const confirmTicketForm = document.getElementById("confirmTicketForm");
+
+    const modalSubject = document.getElementById("modalSubject");
+    const modalDescription = document.getElementById("modalDescription");
+    const modalQueueSelect = document.getElementById("modalQueueSelect");
+    const modalPrioritySelect = document.getElementById("modalPrioritySelect");
+    const modalQueuePredicted = document.getElementById("modalQueuePredicted");
+    const modalQueueBadge = document.getElementById("modalQueueBadge");
+    const modalPrioPredicted = document.getElementById("modalPrioPredicted");
+    const modalPrioBadge = document.getElementById("modalPrioBadge");
+    const modalAiSolutionPreview = document.getElementById("modalAiSolutionPreview");
+
+    const aiSolutionInput = document.getElementById("aiSolutionInput");
+    const mlQueueConfInput = document.getElementById("mlQueueConfInput");
+    const mlPrioConfInput = document.getElementById("mlPrioConfInput");
+
+    // Helper: Escape HTML to prevent XSS
+    function escapeHtml(text) {
+        if (!text) return "";
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Helper: Lightweight Markdown to HTML formatting for AI responses
+    function formatMarkdown(text) {
+        if (!text) return "";
+        let html = escapeHtml(text);
+        html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+        html = html.replace(/`(.*?)`/g, '<code class="bg-light px-1 rounded text-primary">$1</code>');
+        html = html.replace(/\n/g, '<br>');
+        return html;
+    }
+
+    // Auto-scroll to bottom
+    function scrollToBottom() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    scrollToBottom();
+
+    // Keyboard shortcut: Enter to submit, Shift+Enter for newline
+    userInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            chatForm.dispatchEvent(new Event("submit"));
+        }
+    });
+
+    // Quick prompt buttons
+    document.querySelectorAll(".quick-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            userInput.value = btn.getAttribute("data-text");
+            userInput.focus();
+        });
+    });
+
+    // Send chat message
+    chatForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = userInput.value.trim();
+        if (!text) return;
+
+        // Render user message bubble
+        const userRow = document.createElement("div");
+        userRow.className = "message-row employee";
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        userRow.innerHTML = `
+            <div class="chat-avatar user-avatar shadow-sm"><i class="bi bi-person-fill"></i></div>
+            <div class="message-bubble shadow-sm">
+                <div class="message-content">${escapeHtml(text).replace(/\n/g, '<br>')}</div>
+                <span class="message-time">${timeStr}</span>
+            </div>
+        `;
+        chatMessages.insertBefore(userRow, typingIndicator);
+        userInput.value = "";
+        scrollToBottom();
+
+        // Show typing indicator
+        typingIndicator.style.display = "flex";
+        sendBtn.disabled = true;
+        scrollToBottom();
+
+        try {
+            const resp = await fetch("{{ url_for('chatbot.send_message') }}", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ session_id: sessionId, message: text })
+            });
+
+            const data = await resp.json();
+            typingIndicator.style.display = "none";
+
+            if (data.success) {
+                const aiMessageText = data.ai_message || data.reply || "";
+                const aiRow = document.createElement("div");
+                aiRow.className = "message-row ai";
+                aiRow.innerHTML = `
+                    <div class="chat-avatar ai-avatar shadow-sm"><i class="bi bi-robot"></i></div>
+                    <div class="message-bubble shadow-sm">
+                        <div class="message-content">${formatMarkdown(aiMessageText)}</div>
+                        <span class="message-time">${timeStr}</span>
+                    </div>
+                `;
+                chatMessages.insertBefore(aiRow, typingIndicator);
+            } else {
+                alert(data.error || "Failed to process message.");
+            }
+        } catch (err) {
+            typingIndicator.style.display = "none";
+            alert("Connection error. Please try again.");
+        } finally {
+            sendBtn.disabled = false;
+            scrollToBottom();
+        }
+    });
+
+    // Problem Solved action
+    btnResolved.addEventListener("click", async () => {
+        if (!confirm("Did this completely solve your issue? This will close the current chat session.")) return;
+        try {
+            const resp = await fetch("{{ url_for('chatbot.resolve_issue') }}", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ session_id: sessionId })
+            });
+            const data = await resp.json();
+            if (data.success) {
+                alert("Great! We're glad your issue was resolved without needing a support ticket.");
+                window.location.href = "{{ url_for('employee.dashboard') }}";
+            }
+        } catch (err) {
+            alert("Error updating session.");
+        }
+    });
+
+    // Escalate to Ticket: Fetch ML Prediction & open modal
+    btnEscalate.addEventListener("click", async () => {
+        bsModal.show();
+        mlLoadingState.style.display = "block";
+        confirmTicketForm.style.display = "none";
+
+        try {
+            const resp = await fetch("{{ url_for('chatbot.predict_escalation') }}", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ session_id: sessionId })
+            });
+
+            const data = await resp.json();
+            if (data.success) {
+                modalSubject.value = data.subject || "";
+                modalDescription.value = data.description || "";
+
+                // Set ML predictions
+                modalQueuePredicted.textContent = data.predicted_queue;
+                modalQueueBadge.textContent = "Confidence: " + Math.round(data.queue_confidence * 100) + "%";
+                modalPrioPredicted.textContent = data.predicted_priority;
+                modalPrioBadge.textContent = "Confidence: " + Math.round(data.priority_confidence * 100) + "%";
+
+                const qPct = Math.round(data.queue_confidence * 100);
+                const pPct = Math.round(data.priority_confidence * 100);
+                const qBar = document.getElementById("modalQueueBar");
+                const pBar = document.getElementById("modalPrioBar");
+                if (qBar) qBar.style.width = qPct + "%";
+                if (pBar) pBar.style.width = pPct + "%";
+
+                modalAiSolutionPreview.textContent = data.ai_solution || "No AI solution steps recorded.";
+                aiSolutionInput.value = data.ai_solution || "";
+                mlQueueConfInput.value = data.queue_confidence;
+                mlPrioConfInput.value = data.priority_confidence;
+
+                // Pre-select matching options
+                modalQueueSelect.value = data.predicted_queue;
+                modalPrioritySelect.value = data.predicted_priority;
+
+                mlLoadingState.style.display = "none";
+                confirmTicketForm.style.display = "block";
+            } else {
+                alert(data.error || "Failed to analyze chat for ticket escalation.");
+                bsModal.hide();
+            }
+        } catch (err) {
+            alert("Connection error fetching predictions.");
+            bsModal.hide();
+        }
+    });
+
+    function escapeHtml(string) {
+        const entityMap = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        };
+        return String(string).replace(/[&<>"']/g, s => entityMap[s]);
+    }
+});
+</script>
+{% endblock %}

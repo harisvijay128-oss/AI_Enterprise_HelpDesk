@@ -1,0 +1,12 @@
+Target: priority
+Model: word_char_tfidf_linear_svm
+
+              precision    recall  f1-score   support
+
+        high       0.70      0.73      0.71      2236
+         low       0.64      0.57      0.60      1179
+      medium       0.68      0.69      0.68      2303
+
+    accuracy                           0.68      5718
+   macro avg       0.67      0.66      0.67      5718
+weighted avg       0.68      0.68      0.68      5718

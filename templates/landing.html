@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome | Phoenix Softech AI Enterprise Help Desk{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <!-- Hero Section with AI Network Background -->
+    <div class="hero-landing-banner">
+        <div class="row align-items-center">
+            <div class="col-lg-7 mb-4 mb-lg-0">
+                <div class="d-inline-flex align-items-center gap-2 mb-3">
+                    <span class="badge bg-primary bg-opacity-25 text-white border border-primary-subtle rounded-pill px-3 py-1.5 fw-semibold">
+                        <i class="bi bi-building me-1"></i> Phoenix Softech
+                    </span>
+                    <span class="badge bg-info bg-opacity-25 text-white border border-info-subtle rounded-pill px-2.5 py-1.5 fw-semibold">
+                        <i class="bi bi-cpu me-1"></i> Gemini Flash + RAG + LinearSVC
+                    </span>
+                </div>
+                
+                <h1 class="display-4 fw-bold text-white tracking-tight mb-3">
+                    Next-Generation <span class="text-info">AI Enterprise Help Desk</span>
+                </h1>
+                
+                <p class="lead text-light mb-4 pe-lg-4" style="line-height: 1.6; color: #cbd5e1 !important;">
+                    Streamlining <strong>Phoenix Softech</strong> enterprise IT service management through <strong>Google Gemini</strong> conversational reasoning, <strong>TF-IDF RAG Knowledge Base</strong> retrieval, and automated ticket escalation across company managers, internal technicians, and third-party vendor specialists.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3">
+                    {% if session.get('user_id') %}
+                        {% if session.get('role') == 'ADMIN' %}
+                            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm">
+                                <i class="bi bi-speedometer2 me-1"></i> Go to Admin Dashboard
+                            </a>
+                        {% elif session.get('role') == 'EMPLOYEE' %}
+                            <a href="{{ url_for('chatbot.index') }}" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm">
+                                <i class="bi bi-robot me-1"></i> Open AI Help Desk Chatbot
+                            </a>
+                        {% elif session.get('role') == 'TECHNICIAN' %}
+                            <a href="{{ url_for('technician.dashboard') }}" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm">
+                                <i class="bi bi-speedometer2 me-1"></i> Technician Dashboard
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{{ url_for('auth.signin') }}" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Portal
+                        </a>
+                        <a href="{{ url_for('auth.signup') }}" class="btn btn-outline-light btn-lg rounded-pill px-4">
+                            <i class="bi bi-person-plus me-1"></i> Register as Employee
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Architecture Pipeline Card (Glass Panel) -->
+            <div class="col-lg-5">
+                <div class="glass-panel-dark p-4">
+                    <div class="d-flex align-items-center justify-content-between border-bottom border-light border-opacity-10 pb-3 mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-icon bg-info bg-opacity-20 text-info me-2 rounded-circle" style="width: 38px; height: 38px;">
+                                <i class="bi bi-diagram-3-fill fs-5"></i>
+                            </div>
+                            <div>
+                                <span class="fw-bold small text-uppercase text-white d-block">AI Decision Pipeline</span>
+                                <span class="text-light small opacity-75" style="font-size: 0.75rem;">End-to-End Resolution Architecture</span>
+                            </div>
+                        </div>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                            <i class="bi bi-record-fill me-1"></i> Live
+                        </span>
+                    </div>
+
+                    <div class="vstack gap-2.5">
+                        <div class="p-2.5 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10 d-flex align-items-center">
+                            <div class="stat-icon bg-primary bg-opacity-25 text-white me-3 rounded-circle" style="width: 36px; height: 36px;">
+                                <i class="bi bi-chat-dots-fill fs-6"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold small text-white">1. Employee Query &amp; RAG</div>
+                                <div class="text-light small opacity-75" style="font-size: 0.78rem;">TF-IDF vector matching over 8 enterprise IT domains.</div>
+                            </div>
+                        </div>
+
+                        <div class="p-2.5 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10 d-flex align-items-center">
+                            <div class="stat-icon bg-info bg-opacity-25 text-white me-3 rounded-circle" style="width: 36px; height: 36px;">
+                                <i class="bi bi-gem fs-6"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold small text-white">2. Gemini Flash Solution</div>
+                                <div class="text-light small opacity-75" style="font-size: 0.78rem;">Grounded conversational troubleshooting with local fallback.</div>
+                            </div>
+                        </div>
+
+                        <div class="p-2.5 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10 d-flex align-items-center">
+                            <div class="stat-icon bg-warning bg-opacity-25 text-white me-3 rounded-circle" style="width: 36px; height: 36px;">
+                                <i class="bi bi-cpu-fill fs-6"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold small text-white">3. LinearSVC Auto-Classification</div>
+                                <div class="text-light small opacity-75" style="font-size: 0.78rem;">Calibrated queue routing &amp; priority prediction on escalation.</div>
+                            </div>
+                        </div>
+
+                        <div class="p-2.5 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10 d-flex align-items-center">
+                            <div class="stat-icon bg-success bg-opacity-25 text-white me-3 rounded-circle" style="width: 36px; height: 36px;">
+                                <i class="bi bi-people-fill fs-6"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold small text-white">4. Workload-Aware Dispatch</div>
+                                <div class="text-light small opacity-75" style="font-size: 0.78rem;">Automatic least-loaded technician routing or manager triage.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Performance Metrics Strip -->
+    <div class="row g-3 py-3 mb-2">
+        <div class="col-6 col-md-3">
+            <div class="card card-enterprise p-3 text-center">
+                <div class="fs-4 fw-bold text-primary">25,000+</div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Training Records</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card card-enterprise p-3 text-center">
+                <div class="fs-4 fw-bold text-success">8 Domains</div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">RAG Knowledge Base</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card card-enterprise p-3 text-center">
+                <div class="fs-4 fw-bold text-info">&lt; 1.5s</div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Self-Service Speed</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card card-enterprise p-3 text-center">
+                <div class="fs-4 fw-bold text-warning">100%</div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Audit Traceability</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Overview Grid -->
+    <div class="row g-4 py-4 border-top">
+        <div class="col-md-4">
+            <div class="card card-enterprise h-100 p-4">
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary mb-3">
+                    <i class="bi bi-robot"></i>
+                </div>
+                <h4 class="fw-bold fs-5 text-dark">Conversational AI Chatbot</h4>
+                <p class="text-muted small mb-0">
+                    Employees can submit IT complaints in natural language. Powered by Gemini 1.5 Flash and RAG knowledge retrieval to resolve VPN, hardware, network, and software tickets instantly without manual triage.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-enterprise h-100 p-4">
+                <div class="stat-icon bg-warning bg-opacity-10 text-warning mb-3">
+                    <i class="bi bi-cpu"></i>
+                </div>
+                <h4 class="fw-bold fs-5 text-dark">ML Classification &amp; Audit</h4>
+                <p class="text-muted small mb-0">
+                    When self-service cannot resolve the issue, dual LinearSVC models analyze symptoms to auto-predict the target department queue and priority level, with live confidence percentage logged to the audit database.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-enterprise h-100 p-4">
+                <div class="stat-icon bg-success bg-opacity-10 text-success mb-3">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <h4 class="fw-bold fs-5 text-dark">Secure &amp; Role-Governed</h4>
+                <p class="text-muted small mb-0">
+                    Enterprise RBAC security, CSRF token verification, password strength requirements, parameterized MySQL queries, and full ticket state lifecycle auditing (Accepted &rarr; In Progress &rarr; Resolved &rarr; Closed).
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Default Test Accounts Callout -->
+    <div class="card border-0 bg-dark text-white rounded-4 p-4 shadow-sm my-4">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mb-3 mb-lg-0">
+                <h5 class="fw-bold text-primary mb-1"><i class="bi bi-key-fill me-2"></i> Demo &amp; Review Credentials</h5>
+                <p class="text-secondary small mb-0">Pre-configured testing accounts for academic and project evaluation:</p>
+                <div class="d-flex flex-wrap gap-2 mt-2 font-monospace small">
+                    <span class="badge bg-danger">Manager (Admin): admin@aihelpdesk.local / Admin@12345</span>
+                    <span class="badge bg-primary">Employee: employee1@example.com / Employee@12345</span>
+                    <span class="badge bg-success">Internal Tech: technician1@sample.com / Technician@12345</span>
+                    <span class="badge bg-warning text-dark">Third-Party Tech: thirdparty.alex@hardwarevendor.com / Technician@12345</span>
+                </div>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="{{ url_for('auth.signin') }}" class="btn btn-primary rounded-pill px-4">
+                    Sign In Now <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

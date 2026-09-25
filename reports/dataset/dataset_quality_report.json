@@ -1,0 +1,62 @@
+{
+    "original_rows": 28587,
+    "cleaned_rows": 28587,
+    "removed_rows": 0,
+    "columns": [
+        "subject",
+        "body",
+        "answer",
+        "type",
+        "queue",
+        "priority",
+        "language",
+        "version",
+        "tag_1",
+        "tag_2",
+        "tag_3",
+        "tag_4",
+        "tag_5",
+        "tag_6",
+        "tag_7",
+        "tag_8"
+    ],
+    "missing_values": {
+        "subject": 3838,
+        "body": 0,
+        "answer": 7,
+        "type": 0,
+        "queue": 0,
+        "priority": 0,
+        "language": 0,
+        "version": 0,
+        "tag_1": 0,
+        "tag_2": 13,
+        "tag_3": 136,
+        "tag_4": 3058,
+        "tag_5": 14042,
+        "tag_6": 22713,
+        "tag_7": 26547,
+        "tag_8": 28022
+    },
+    "queue_classes": 10,
+    "priority_classes": 3,
+    "queue_distribution": {
+        "Technical Support": 8362,
+        "Product Support": 5252,
+        "Customer Service": 4268,
+        "IT Support": 3433,
+        "Billing and Payments": 2788,
+        "Returns and Exchanges": 1437,
+        "Service Outages and Maintenance": 1148,
+        "Sales and Pre-Sales": 918,
+        "Human Resources": 576,
+        "General Inquiry": 405
+    },
+    "priority_distribution": {
+        "medium": 11515,
+        "high": 11178,
+        "low": 5894
+    },
+    "exact_duplicate_rows": 0,
+    "duplicate_model_text_rows": 0
+}

@@ -1,0 +1,6 @@
+﻿target,model,accuracy,precision_macro,recall_macro,f1_macro,f1_weighted,test_samples
+priority,word_char_tfidf_linear_svm,0.680658,0.673289,0.663551,0.667661,0.679516,5718
+priority,tfidf_linear_svm,0.671563,0.665785,0.65699,0.660796,0.670703,5718
+priority,tfidf_sgd,0.670514,0.662107,0.65754,0.659545,0.66984,5718
+priority,tfidf_logistic_regression,0.624694,0.612539,0.61861,0.615173,0.62532,5718
+priority,tfidf_complement_nb,0.578174,0.594498,0.533226,0.540895,0.566687,5718

@@ -1,0 +1,381 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket {{ ticket.ticket_number }} | AI Enterprise Help Desk{% endblock %}
+{% block body_class %}bg-tickets-page{% endblock %}
+
+{% block content %}
+<div class="py-3">
+    <!-- Breadcrumb & Back navigation -->
+    <div class="mb-3">
+        {% set back_url = url_for('employee.tickets') if portal == 'employee' else (url_for('technician.tickets') if portal == 'technician' else url_for('admin.tickets')) %}
+        <a href="{{ back_url }}" class="text-decoration-none text-muted small fw-semibold">
+            <i class="bi bi-arrow-left me-1"></i> Back to Tickets
+        </a>
+    </div>
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom gap-2">
+        <div>
+            <span class="badge bg-light text-primary border font-monospace px-2 py-1 mb-1">{{ ticket.ticket_number }}</span>
+            <h2 class="fw-bold text-dark mb-1">{{ ticket.subject }}</h2>
+            <div class="small text-muted">
+                Created on {{ ticket.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                {% if portal != 'employee' %}
+                    &middot; Reported by <strong>{{ ticket.employee_name }}</strong> ({{ ticket.employee_email }})
+                {% endif %}
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge priority-{{ ticket.priority|lower }} fs-6 px-3 py-2 shadow-sm">{{ ticket.priority or 'Medium' }}</span>
+            <span class="badge status-{{ ticket.status|lower }} fs-6 px-3 py-2 shadow-sm">{{ ticket.status.replace('_', ' ') }}</span>
+        </div>
+    </div>
+
+    <!-- Visual Lifecycle Stepper -->
+    {% set s = ticket.status %}
+    {% set is_pending = true %}
+    {% set is_accepted = s in ['ACCEPTED', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'] %}
+    {% set is_progress = s in ['IN_PROGRESS', 'RESOLVED', 'CLOSED'] %}
+    {% set is_resolved = s in ['RESOLVED', 'CLOSED'] %}
+    {% set is_closed = s == 'CLOSED' %}
+
+    <div class="card card-enterprise p-3 mb-4">
+        <div class="ticket-stepper">
+            <div class="step-item {{ 'completed' if is_accepted else ('active' if s == 'PENDING' else '') }}">
+                <div class="step-circle"><i class="bi bi-file-earmark-plus"></i></div>
+                <div class="step-label">Created / Pending</div>
+                <div class="text-muted" style="font-size: 0.7rem;">{{ ticket.created_at.strftime('%d %b %H:%M') if ticket.created_at else '' }}</div>
+            </div>
+            <div class="step-item {{ 'completed' if is_progress else ('active' if s == 'ACCEPTED' else '') }}">
+                <div class="step-circle"><i class="bi bi-person-check"></i></div>
+                <div class="step-label">Accepted</div>
+                <div class="text-muted" style="font-size: 0.7rem;">{{ ticket.accepted_at.strftime('%d %b %H:%M') if ticket.accepted_at else ('Pending' if not is_accepted else '') }}</div>
+            </div>
+            <div class="step-item {{ 'completed' if is_resolved else ('active' if s == 'IN_PROGRESS' else '') }}">
+                <div class="step-circle"><i class="bi bi-gear-wide-connected"></i></div>
+                <div class="step-label">In Progress</div>
+                <div class="text-muted" style="font-size: 0.7rem;">{{ ticket.started_at.strftime('%d %b %H:%M') if ticket.started_at else ('Pending' if not is_progress else '') }}</div>
+            </div>
+            <div class="step-item {{ 'completed' if is_closed else ('active' if s == 'RESOLVED' else '') }}">
+                <div class="step-circle"><i class="bi bi-check2-circle"></i></div>
+                <div class="step-label">Resolved</div>
+                <div class="text-muted" style="font-size: 0.7rem;">{{ ticket.resolved_at.strftime('%d %b %H:%M') if ticket.resolved_at else ('Pending' if not is_resolved else '') }}</div>
+            </div>
+            <div class="step-item {{ 'completed active' if is_closed else '' }}">
+                <div class="step-circle"><i class="bi bi-lock-fill"></i></div>
+                <div class="step-label">Closed</div>
+                <div class="text-muted" style="font-size: 0.7rem;">{{ ticket.closed_at.strftime('%d %b %H:%M') if ticket.closed_at else '' }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column: Details & Timeline -->
+        <div class="col-lg-8">
+            <!-- ML Classification Metadata Banner -->
+            {% if ticket.ml_queue_confidence or ticket.ml_priority_confidence %}
+                <div class="alert alert-info border-info-subtle rounded-4 p-3 mb-4 shadow-sm">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-cpu-fill text-primary me-2 fs-5"></i>
+                        <span class="fw-bold small text-uppercase">Scikit-Learn Inference Audit (TF-IDF + LinearSVC)</span>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-sm-6">
+                            <div class="bg-white p-2 rounded-3 border small">
+                                <span class="text-muted d-block">Support Queue Routing:</span>
+                                <strong class="fs-6 text-dark">{{ ticket.queue }}</strong>
+                                {% if ticket.ml_queue_confidence %}
+                                    <span class="badge bg-primary-subtle text-primary ms-1">Confidence: {{ (ticket.ml_queue_confidence * 100)|round(1) }}%</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="bg-white p-2 rounded-3 border small">
+                                <span class="text-muted d-block">Urgency &amp; Priority:</span>
+                                <strong class="fs-6 text-dark">{{ ticket.priority }}</strong>
+                                {% if ticket.ml_priority_confidence %}
+                                    <span class="badge bg-danger-subtle text-danger ms-1">Confidence: {{ (ticket.ml_priority_confidence * 100)|round(1) }}%</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Issue Description Card -->
+            <div class="card card-enterprise p-4 mb-4">
+                <h5 class="fw-bold text-dark mb-3"><i class="bi bi-file-text me-2 text-primary"></i> Issue Description</h5>
+                <div class="p-3 bg-light rounded-3 text-dark mb-3" style="line-height: 1.6; white-space: pre-wrap; font-size: 0.95rem;">{{ ticket.description }}</div>
+
+                <!-- AI Troubleshooting Attempted -->
+                {% if ticket.ai_solution %}
+                    <div class="pt-3 border-top">
+                        <h6 class="fw-bold text-primary mb-2 d-flex align-items-center">
+                            <i class="bi bi-robot me-2 fs-5"></i> Automated AI Troubleshooting Attempted
+                        </h6>
+                        <div class="p-3 rounded-3 bg-light border text-secondary small" style="white-space: pre-wrap; line-height: 1.6;">{{ ticket.ai_solution }}</div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Ticket Audit & Communication History -->
+            <div class="card card-enterprise p-4 bg-white">
+                <h5 class="fw-bold text-dark mb-3"><i class="bi bi-clock-history me-2 text-primary"></i> Activity &amp; Communication History</h5>
+                {% if history %}
+                    <div class="vstack gap-3">
+                        {% for item in history %}
+                            <div class="p-3 rounded-3 bg-light border d-flex gap-3">
+                                <div class="stat-icon bg-white border text-primary rounded-circle" style="width: 40px; height: 40px; font-size: 1.1rem;">
+                                    <i class="bi bi-chat-left-text"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <div>
+                                            <strong class="text-dark">{{ item.full_name }}</strong>
+                                            <span class="badge bg-secondary-subtle text-secondary ms-1">{{ item.role }}</span>
+                                            {% if item.new_status != item.old_status and item.new_status %}
+                                                <span class="badge status-{{ item.new_status|lower }} ms-1">{{ item.new_status.replace('_', ' ') }}</span>
+                                            {% endif %}
+                                        </div>
+                                        <span class="small text-muted">{{ item.created_at.strftime('%b %d, %I:%M %p') }}</span>
+                                    </div>
+                                    {% if item.comment %}
+                                        <p class="text-dark small mb-0 mt-2" style="white-space: pre-wrap;">{{ item.comment }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-0">No history updates recorded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Column: Actions & Meta -->
+        <div class="col-lg-4">
+            <!-- Actions Card -->
+            <div class="card card-enterprise p-4 mb-4">
+                <h5 class="fw-bold text-dark mb-3"><i class="bi bi-gear-fill me-2 text-primary"></i> Actions</h5>
+
+                <!-- Admin Assignment Actions -->
+                {% if portal == 'admin' %}
+                    {% if suggestion and ticket.status not in ['RESOLVED', 'CLOSED'] %}
+                        <div class="card border-primary border-opacity-25 bg-primary bg-opacity-10 rounded-3 p-3 mb-3">
+                            <div class="small fw-bold text-primary text-uppercase mb-1">
+                                <i class="bi bi-stars me-1"></i> AI Assignment Suggestion
+                            </div>
+                            <div class="fw-bold text-dark small">{{ suggestion.technician.full_name }} ({{ suggestion.technician.department or 'IT' }})</div>
+                            <div class="text-muted small" style="font-size: 0.775rem;">{{ suggestion.reason }}</div>
+                            <form method="POST" action="{{ url_for('admin.auto_assign', ticket_id=ticket.id) }}" class="mt-2">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="btn btn-outline-primary btn-sm rounded-pill w-100" type="submit">
+                                    <i class="bi bi-lightning-fill me-1"></i> Auto-Assign Recommended
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+
+                    {% if ticket.status not in ['RESOLVED', 'CLOSED'] %}
+                        <form method="POST" action="{{ url_for('admin.assign', ticket_id=ticket.id) }}" class="mb-3">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Assign Technician Manually</label>
+                                <select name="technician_id" class="form-select form-select-sm" required>
+                                    <option value="">Choose active technician...</option>
+                                    {% for tech in technicians %}
+                                        <option value="{{ tech.id }}" {% if tech.id == ticket.assigned_technician_id %}selected{% endif %}>
+                                            {{ tech.full_name }} {% if tech.department %}({{ tech.department }}){% endif %}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm rounded-pill w-100">
+                                <i class="bi bi-person-check me-1"></i> Update Assignment
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    <hr class="my-3">
+                    <form method="POST" action="{{ url_for('admin.transition', ticket_id=ticket.id) }}" class="mb-2">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <label class="form-label small fw-semibold">Administrative Status Override</label>
+                        <div class="mb-2">
+                            <select name="status" class="form-select form-select-sm" required>
+                                <option value="">Select target status...</option>
+                                {% if ticket.status != 'ACCEPTED' %}<option value="ACCEPTED">Set Accepted</option>{% endif %}
+                                {% if ticket.status != 'IN_PROGRESS' %}<option value="IN_PROGRESS">Set In Progress</option>{% endif %}
+                                {% if ticket.status != 'RESOLVED' %}<option value="RESOLVED">Set Resolved</option>{% endif %}
+                                {% if ticket.status != 'CLOSED' %}<option value="CLOSED">Force Close</option>{% endif %}
+                                {% if ticket.status != 'REOPENED' %}<option value="REOPENED">Reopen Ticket</option>{% endif %}
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <input type="text" name="comment" class="form-control form-control-sm" placeholder="Administrative reason/note...">
+                        </div>
+                        <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill w-100">
+                            <i class="bi bi-arrow-repeat me-1"></i> Update Status
+                        </button>
+                    </form>
+
+                <!-- Technician Workflow Actions -->
+                {% elif portal == 'technician' %}
+                    {% if not ticket.assigned_technician_id and ticket.status not in ['RESOLVED', 'CLOSED'] %}
+                        <div class="card border-warning border-opacity-25 bg-warning bg-opacity-10 rounded-3 p-3 mb-3">
+                            <div class="small fw-bold text-warning text-uppercase mb-1">
+                                <i class="bi bi-hand-index-thumb me-1"></i> Available in Queue
+                            </div>
+                            <p class="small text-muted mb-2">This ticket is unassigned. You can claim it directly to begin working on it.</p>
+                            <form method="POST" action="{{ url_for('technician.claim', ticket_id=ticket.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-success btn-sm rounded-pill w-100 fw-semibold shadow-sm">
+                                    <i class="bi bi-hand-index-thumb me-1"></i> Claim &amp; Accept Assignment
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+
+                    {% if ticket.status in ['PENDING', 'REOPENED'] %}
+                        <form method="POST" action="{{ url_for('technician.transition', ticket_id=ticket.id) }}" class="mb-2">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="status" value="ACCEPTED">
+                            <div class="mb-2">
+                                <label class="form-label small text-muted">Acceptance Note (Optional)</label>
+                                <textarea name="comment" class="form-control form-control-sm" rows="2" placeholder="Note on acceptance..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm rounded-pill w-100 mb-2">
+                                <i class="bi bi-check2 me-1"></i> Accept Assignment
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ url_for('technician.transition', ticket_id=ticket.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="status" value="REJECTED">
+                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill w-100">
+                                <i class="bi bi-x-circle me-1"></i> Reject Assignment
+                            </button>
+                        </form>
+
+                    {% elif ticket.status == 'ACCEPTED' %}
+                        <form method="POST" action="{{ url_for('technician.transition', ticket_id=ticket.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="status" value="IN_PROGRESS">
+                            <button type="submit" class="btn btn-primary rounded-pill w-100">
+                                <i class="bi bi-play-circle-fill me-1"></i> Start Work (In Progress)
+                            </button>
+                        </form>
+
+                    {% elif ticket.status == 'IN_PROGRESS' %}
+                        <form method="POST" action="{{ url_for('technician.transition', ticket_id=ticket.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Resolution Note</label>
+                                <textarea name="comment" class="form-control" rows="3" placeholder="Steps taken to resolve the issue..." required></textarea>
+                            </div>
+                            <button type="submit" name="status" value="RESOLVED" class="btn btn-success rounded-pill w-100 mb-2 fw-semibold">
+                                <i class="bi bi-check-circle-fill me-1"></i> Mark as Resolved
+                            </button>
+                            <button type="submit" name="status" value="FAILED" class="btn btn-outline-danger btn-sm rounded-pill w-100">
+                                <i class="bi bi-exclamation-octagon me-1"></i> Mark as Blocked / Failed
+                            </button>
+                        </form>
+                    {% else %}
+                        <p class="text-muted small mb-0">No active state changes available for this status.</p>
+                    {% endif %}
+
+                <!-- Employee Workflow Actions -->
+                {% elif portal == 'employee' %}
+                    {% if ticket.status == 'RESOLVED' %}
+                        <form method="POST" action="{{ url_for('employee.transition', ticket_id=ticket.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Verification Feedback (Optional)</label>
+                                <textarea name="comment" class="form-control" rows="2" placeholder="Confirm everything is working..."></textarea>
+                            </div>
+                            <button type="submit" name="status" value="CLOSED" class="btn btn-success rounded-pill w-100 mb-2 fw-semibold">
+                                <i class="bi bi-check2-all me-1"></i> Confirm &amp; Close Ticket
+                            </button>
+                            <button type="submit" name="status" value="REOPENED" class="btn btn-outline-danger btn-sm rounded-pill w-100">
+                                <i class="bi bi-arrow-repeat me-1"></i> Issue Still Occurring (Reopen)
+                            </button>
+                        </form>
+                    {% elif ticket.status == 'FAILED' %}
+                        <form method="POST" action="{{ url_for('employee.transition', ticket_id=ticket.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" name="status" value="REOPENED" class="btn btn-warning rounded-pill w-100 fw-semibold">
+                                <i class="bi bi-arrow-repeat me-1"></i> Reopen Ticket
+                            </button>
+                        </form>
+                    {% else %}
+                        <p class="text-muted small mb-0">No state actions required from employee right now.</p>
+                    {% endif %}
+                {% endif %}
+
+                <!-- Add Note / Comment Section -->
+                {% if ticket.status not in ['CLOSED'] %}
+                    <div class="mt-4 pt-3 border-top">
+                        <h6 class="fw-bold small text-dark mb-2">Post an Update / Note</h6>
+                        {% set comment_url = url_for('employee.add_comment', ticket_id=ticket.id) if portal == 'employee' else (url_for('technician.add_comment', ticket_id=ticket.id) if portal == 'technician' else url_for('admin.add_comment', ticket_id=ticket.id)) %}
+                        <form method="POST" action="{{ comment_url }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <textarea name="comment" rows="2" class="form-control form-control-sm mb-2" placeholder="Type a message or internal note..." required></textarea>
+                            <button type="submit" class="btn btn-secondary btn-sm rounded-pill w-100">
+                                <i class="bi bi-send me-1"></i> Post Note
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Metadata Info Card -->
+            <div class="card card-enterprise p-4 bg-white">
+                <h6 class="fw-bold small text-uppercase text-muted mb-3">Ticket Information</h6>
+                <dl class="row mb-0 small">
+                    <dt class="col-5 text-muted">Department Queue</dt>
+                    <dd class="col-7 fw-semibold text-dark">{{ ticket.queue or 'General' }}</dd>
+
+                    <dt class="col-5 text-muted">Technician</dt>
+                    <dd class="col-7 text-dark">
+                        {% if ticket.technician_name %}
+                            <strong class="text-primary">{{ ticket.technician_name }}</strong>
+                            <div class="text-muted" style="font-size: 0.75rem;">{{ ticket.technician_email }}</div>
+                        {% else %}
+                            <span class="text-muted fst-italic">Not assigned</span>
+                        {% endif %}
+                    </dd>
+
+                    {% if portal != 'employee' %}
+                        <dt class="col-5 text-muted">Employee</dt>
+                        <dd class="col-7 text-dark">
+                            <strong>{{ ticket.employee_name }}</strong>
+                            <div class="text-muted" style="font-size: 0.75rem;">{{ ticket.employee_email }}</div>
+                        </dd>
+                    {% endif %}
+
+                    <dt class="col-5 text-muted">Created</dt>
+                    <dd class="col-7 text-dark">{{ ticket.created_at.strftime('%d %b %Y, %H:%M') }}</dd>
+
+                    {% if ticket.accepted_at %}
+                        <dt class="col-5 text-muted">Accepted</dt>
+                        <dd class="col-7 text-dark">{{ ticket.accepted_at.strftime('%d %b %Y, %H:%M') }}</dd>
+                    {% endif %}
+
+                    {% if ticket.started_at %}
+                        <dt class="col-5 text-muted">Work Started</dt>
+                        <dd class="col-7 text-dark">{{ ticket.started_at.strftime('%d %b %Y, %H:%M') }}</dd>
+                    {% endif %}
+
+                    {% if ticket.resolved_at %}
+                        <dt class="col-5 text-muted">Resolved</dt>
+                        <dd class="col-7 text-dark">{{ ticket.resolved_at.strftime('%d %b %Y, %H:%M') }}</dd>
+                    {% endif %}
+
+                    {% if ticket.closed_at %}
+                        <dt class="col-5 text-muted">Closed</dt>
+                        <dd class="col-7 text-dark">{{ ticket.closed_at.strftime('%d %b %Y, %H:%M') }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

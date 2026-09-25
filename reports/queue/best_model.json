@@ -1,0 +1,24 @@
+{
+    "target": "queue",
+    "best_model": "word_char_tfidf_linear_svm",
+    "model_file": "D:\\Haris\\Mini Project\\AI_Enterprise_HelpDesk\\models\\queue_model.pkl",
+    "selection_metric": "macro_f1",
+    "metrics": {
+        "target": "queue",
+        "model": "word_char_tfidf_linear_svm",
+        "accuracy": 0.657048,
+        "precision_macro": 0.691412,
+        "recall_macro": 0.636936,
+        "f1_macro": 0.659817,
+        "f1_weighted": 0.657092,
+        "test_samples": 5718
+    },
+    "random_state": 42,
+    "test_size": 0.2,
+    "training_features": "subject + body + type + tags + optional business_type + optional language",
+    "excluded_features": [
+        "answer",
+        "queue",
+        "priority"
+    ]
+}

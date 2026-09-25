@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Create Technician | Admin Portal{% endblock %}
+{% block body_class %}bg-admin-page{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3">
+    <div class="col-md-8 col-lg-7">
+        <div class="card card-enterprise p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                <div>
+                    <span class="badge bg-danger-subtle text-danger fw-semibold px-2.5 py-1 mb-1">
+                        <i class="bi bi-person-plus-fill me-1"></i> Staff Administration
+                    </span>
+                    <h3 class="fw-bold text-dark mb-0">Add New Technician</h3>
+                </div>
+                <a href="{{ url_for('admin.technicians') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Roster
+                </a>
+            </div>
+
+            <form method="POST" action="{{ url_for('admin.create_technician') }}" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label for="full_name" class="form-label small fw-semibold">Technician Full Name</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-person"></i></span>
+                        <input type="text" class="form-control border-start-0 ps-0" id="full_name" name="full_name" placeholder="e.g. Sarah Connor" required autofocus>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="technician_type" class="form-label small fw-semibold">Technician Affiliation</label>
+                        <select class="form-select" id="technician_type" name="technician_type" onchange="toggleVendorField(this.value)">
+                            <option value="INTERNAL" selected>🏢 Internal Technician (Phoenix Softech)</option>
+                            <option value="THIRD_PARTY">🛠️ Third-Party Service Technician (External Vendor)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="organization" class="form-label small fw-semibold">Company / Vendor Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-building"></i></span>
+                            <input type="text" class="form-control border-start-0 ps-0" id="organization" name="organization" value="Phoenix Softech" placeholder="e.g. Phoenix Softech or Apex Hardware">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="email" class="form-label small fw-semibold">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control border-start-0 ps-0" id="email" name="email" placeholder="sarah@sample.com" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="employee_id" class="form-label small fw-semibold">Staff / Contractor ID</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-badge-ad"></i></span>
+                            <input type="text" class="form-control border-start-0 ps-0" id="employee_id" name="employee_id" placeholder="TECH-101">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="department" class="form-label small fw-semibold">Specialization / Department</label>
+                        <select class="form-select" id="department" name="department" required>
+                            <option value="IT Support">IT Support</option>
+                            <option value="Technical Support" selected>Technical Support</option>
+                            <option value="Network">Network</option>
+                            <option value="Hardware">Hardware</option>
+                            <option value="Software">Software</option>
+                            <option value="Billing and Payments">Billing and Payments</option>
+                            <option value="Customer Service">Customer Service</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="phone" class="form-label small fw-semibold">Phone Contact</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-telephone"></i></span>
+                            <input type="text" class="form-control border-start-0 ps-0" id="phone" name="phone" placeholder="+1-555-0199">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="password" class="form-label small fw-semibold">Initial Access Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-key"></i></span>
+                        <input type="password" class="form-control border-start-0 border-end-0 ps-0" id="password" name="password" placeholder="At least 8 characters" required>
+                        <button class="btn btn-light border border-start-0 text-muted password-toggle-btn" type="button" data-target="password" title="Toggle visibility">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="alert alert-info py-2.5 small d-flex align-items-center mb-4 border-info-subtle rounded-3">
+                    <i class="bi bi-info-circle me-2 fs-5 text-info"></i>
+                    <div>Technicians provisioned by administrators are marked as <strong>ACTIVE</strong> immediately and can log in without further verification.</div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                    <a href="{{ url_for('admin.technicians') }}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm">
+                        <i class="bi bi-person-check-fill me-1"></i> Save Technician
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleVendorField(type) {
+    const orgInput = document.getElementById("organization");
+    if (type === "THIRD_PARTY") {
+        if (orgInput.value === "Phoenix Softech") {
+            orgInput.value = "";
+        }
+        orgInput.placeholder = "e.g. Apex Hardware Solutions, External Telecom Services";
+        orgInput.focus();
+    } else {
+        orgInput.value = "Phoenix Softech";
+        orgInput.placeholder = "Phoenix Softech";
+    }
+}
+</script>
+{% endblock %}
