@@ -18,11 +18,16 @@ CREATE TABLE `chat_sessions` (
   `user_id` int NOT NULL,
   `session_token` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   `status` enum('ACTIVE','CLOSED') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
+  `resolution_status` enum('ACTIVE','RESOLVED','UNRESOLVED','ESCALATED') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'UNRESOLVED',
+  `resolved_at` timestamp NULL DEFAULT NULL,
+  `ticket_id` int DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `session_token` (`session_token`),
   KEY `idx_chat_user` (`user_id`),
+  KEY `idx_chat_resolution` (`resolution_status`),
+  KEY `idx_chat_created` (`created_at`),
   CONSTRAINT `fk_chat_session_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

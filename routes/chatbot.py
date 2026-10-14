@@ -250,13 +250,15 @@ def confirm_ticket():
         ml_priority_confidence=prio_conf,
     )
 
-    # Close chat session
+    # Close chat session and mark as ESCALATED with ticket reference
     if session_id:
         db = get_db()
         cursor = db.cursor()
         cursor.execute(
-            "UPDATE chat_sessions SET status = 'CLOSED' WHERE id = %s AND user_id = %s",
-            (session_id, user_id),
+            """UPDATE chat_sessions
+               SET status = 'CLOSED', resolution_status = 'ESCALATED', ticket_id = %s
+               WHERE id = %s AND user_id = %s""",
+            (ticket_id, session_id, user_id),
         )
         db.commit()
         cursor.close()
@@ -288,12 +290,14 @@ def resolve_issue():
     db = get_db()
     cursor = db.cursor()
     cursor.execute(
-        "UPDATE chat_sessions SET status = 'CLOSED' WHERE id = %s AND user_id = %s",
+        """UPDATE chat_sessions
+           SET status = 'CLOSED', resolution_status = 'RESOLVED', resolved_at = CURRENT_TIMESTAMP
+           WHERE id = %s AND user_id = %s""",
         (session_id, user_id),
     )
     cursor.execute(
         "INSERT INTO chat_messages (session_id, sender, message) VALUES (%s, 'AI', %s)",
-        (session_id, "Wonderful! I am glad the troubleshooting steps resolved your issue. Feel free to start a new chat if you ever need technical help again."),
+        ("Wonderful! I am glad the troubleshooting steps resolved your issue. Feel free to start a new chat if you ever need technical help again.",),
     )
     db.commit()
     # Record helpful feedback on the matched RAG article
