@@ -118,7 +118,7 @@
                                 </td>
                                 <td><span class="badge bg-light text-dark border">{{ t.queue or 'General' }}</span></td>
                                 <td><span class="badge priority-{{ t.priority|lower }}">{{ t.priority or 'Medium' }}</span></td>
-                                <td><span class="badge status-{{ t.status|lower }}">{{ t.status.replace('_', ' ') }}</span></td>
+                                <td><span class="badge status-{{ t.status|lower }}"><span class="status-dot"></span> {{ t.status.replace('_', ' ') }}</span></td>
                                 <td>
                                     {% if t.technician_name %}
                                         <span class="small"><i class="bi bi-person-badge text-muted me-1"></i>{{ t.technician_name }}</span>
@@ -144,7 +144,7 @@
                     <div class="mobile-ticket-card card p-3 mb-3 border shadow-sm rounded-3">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="font-monospace text-primary fw-bold">{{ t.ticket_number }}</span>
-                            <span class="badge status-{{ t.status|lower }}">{{ t.status.replace('_', ' ') }}</span>
+                            <span class="badge status-{{ t.status|lower }}"><span class="status-dot"></span> {{ t.status.replace('_', ' ') }}</span>
                         </div>
                         <h6 class="fw-bold text-dark mb-2">{{ t.subject }}</h6>
                         <div class="d-flex flex-wrap gap-2 mb-3">

@@ -133,9 +133,9 @@
                                 <td><span class="badge bg-light text-dark border">{{ tech.department or 'General IT' }}</span></td>
                                 <td>
                                     {% if tech.status == 'ACTIVE' %}
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle"><span class="status-dot"></span>Active</span>
                                     {% else %}
-                                        <span class="badge bg-secondary-subtle text-secondary border">Suspended</span>
+                                        <span class="badge bg-secondary-subtle text-secondary border"><span class="status-dot"></span>Suspended</span>
                                     {% endif %}
                                 </td>
                                 <td class="small text-muted">{{ tech.created_at.strftime('%b %d, %Y') if tech.created_at else '—' }}</td>
@@ -169,9 +169,9 @@
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <strong class="text-dark">{{ tech.full_name }}</strong>
                             {% if tech.status == 'ACTIVE' %}
-                                <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle"><span class="status-dot"></span>Active</span>
                             {% else %}
-                                <span class="badge bg-secondary-subtle text-secondary border">Suspended</span>
+                                <span class="badge bg-secondary-subtle text-secondary border"><span class="status-dot"></span>Suspended</span>
                             {% endif %}
                         </div>
                         <div class="mb-2">

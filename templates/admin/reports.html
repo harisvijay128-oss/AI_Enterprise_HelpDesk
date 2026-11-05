@@ -407,7 +407,7 @@
                                 <span class="badge bg-{{ p_color }} small">{{ t.priority }}</span>
                             </td>
                             <td class="text-center">
-                                <span class="badge status-{{ t.status|lower }} small">{{ t.status.replace('_', ' ') }}</span>
+                                <span class="badge status-{{ t.status|lower }} small"><span class="status-dot"></span> {{ t.status.replace('_', ' ') }}</span>
                             </td>
                             <td>
                                 {% if t.technician_name %}

@@ -298,3 +298,27 @@ If you did not perform this update, please contact the IT Manager immediately.
 
 Best regards,
 Phoenix Softech IT Help Desk
+[2026-11-05 12:22:14] EMAIL DISPATCH -> TO: employee1@example.com | SUBJECT: Ticket Status Update | BODY: Your ticket has been updated to IN_PROGRESS.
+[2026-11-05 12:22:14] EMAIL DISPATCH -> TO: employee1@example.com | SUBJECT: Phoenix Softech - Password Reset Verification Code: 876472 | BODY: Dear Employee1,
+
+You have requested to reset your password for the Phoenix Softech Enterprise Help Desk portal.
+
+YOUR 6-DIGIT VERIFICATION CODE (OTP):
+====================================
+              876472
+====================================
+
+This code will expire in 10 minutes.
+For security reasons, do not share this OTP with anyone.
+
+If you did not initiate this password reset, please report this immediately to the Phoenix Softech IT Security Manager.
+
+Best regards,
+Phoenix Softech IT Service Desk
+[2026-11-05 12:22:14] EMAIL DISPATCH -> TO: employee1@example.com | SUBJECT: Phoenix Softech - Password Successfully Reset | BODY: Hello Employee1,
+
+Your Phoenix Softech account password has been successfully reset.
+If you did not perform this update, please contact the IT Manager immediately.
+
+Best regards,
+Phoenix Softech IT Help Desk

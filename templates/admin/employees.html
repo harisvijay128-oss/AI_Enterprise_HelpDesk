@@ -114,13 +114,13 @@
                                 <td><span class="badge bg-light text-dark border">{{ emp.department or 'General' }}</span></td>
                                 <td>
                                     {% if emp.status == 'ACTIVE' %}
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle"><span class="status-dot"></span>Active</span>
                                     {% elif emp.status == 'PENDING' %}
-                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending Approval</span>
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle"><span class="status-dot"></span>Pending Approval</span>
                                     {% elif emp.status == 'SUSPENDED' %}
-                                        <span class="badge bg-secondary-subtle text-secondary border">Suspended</span>
+                                        <span class="badge bg-secondary-subtle text-secondary border"><span class="status-dot"></span>Suspended</span>
                                     {% else %}
-                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Rejected</span>
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><span class="status-dot"></span>Rejected</span>
                                     {% endif %}
                                 </td>
                                 <td class="small text-muted">{{ emp.created_at.strftime('%b %d, %Y') }}</td>
@@ -169,13 +169,13 @@
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <strong class="text-dark">{{ emp.full_name }}</strong>
                             {% if emp.status == 'ACTIVE' %}
-                                <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle"><span class="status-dot"></span>Active</span>
                             {% elif emp.status == 'PENDING' %}
-                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending</span>
+                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle"><span class="status-dot"></span>Pending</span>
                             {% elif emp.status == 'SUSPENDED' %}
-                                <span class="badge bg-secondary-subtle text-secondary border">Suspended</span>
+                                <span class="badge bg-secondary-subtle text-secondary border"><span class="status-dot"></span>Suspended</span>
                             {% else %}
-                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Rejected</span>
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><span class="status-dot"></span>Rejected</span>
                             {% endif %}
                         </div>
                         <div class="small text-muted font-monospace mb-1">{{ emp.email }}</div>
