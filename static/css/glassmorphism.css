@@ -1,0 +1,537 @@
+/* ============================================================
+   PHOENIX SOFTECH — TRUE TRANSPARENT GLASSMORPHISM LAYER v4.1
+   Ensures all divs, forms, cards, modals, tables, and inputs
+   use true frosted glass transparency in BOTH Light & Dark modes.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. DESIGN TOKENS — TRANSPARENT FROSTED GLASS
+   ------------------------------------------------------------ */
+:root,
+html[data-theme="light"] {
+    --glass-card: rgba(255, 255, 255, 0.28);
+    --glass-card-hover: rgba(255, 255, 255, 0.40);
+    --glass-bg: rgba(255, 255, 255, 0.24);
+    --glass-bg-light: rgba(255, 255, 255, 0.30);
+    --glass-border: rgba(255, 255, 255, 0.62);
+    --glass-border-highlight: rgba(255, 255, 255, 0.90);
+    --glass-blur: blur(22px) saturate(185%);
+    --glass-blur-strong: blur(28px) saturate(195%);
+}
+
+html[data-theme="dark"] {
+    --glass-card: rgba(12, 18, 40, 0.36);
+    --glass-card-hover: rgba(16, 24, 52, 0.48);
+    --glass-bg: rgba(12, 18, 40, 0.32);
+    --glass-bg-dark: rgba(10, 15, 36, 0.38);
+    --glass-border: rgba(255, 255, 255, 0.18);
+    --glass-border-highlight: rgba(255, 255, 255, 0.32);
+}
+
+/* ------------------------------------------------------------
+   2. ALL FORMS & INNER LAYOUT DIVS -> TRANSPARENT
+   ------------------------------------------------------------ */
+form {
+    background: transparent !important;
+}
+
+main,
+section,
+.container,
+.container-fluid,
+.row,
+[class*="col-"] {
+    background-color: transparent;
+}
+
+/* ------------------------------------------------------------
+   3. FROSTED GLASS CARDS, PANELS & CONTAINERS (LIGHT MODE)
+   High specificity (html[data-theme="light"] ...) to beat polish.css
+   ------------------------------------------------------------ */
+.card,
+.card-enterprise,
+.stat-card,
+.quick-action-card,
+.chart-container-card,
+.table-custom,
+.form-card,
+.glass-card,
+.emp-glass-card,
+.chat-card,
+.auth-glass-card,
+.auth-glass-card-sm,
+.auth-card-enterprise,
+.mobile-ticket-card,
+.mobile-emp-card,
+.modal-content,
+.accordion-item,
+.chatbot-page-header,
+.chat-glass-card,
+.emp-metric-card,
+.glass-search-bar,
+.page-header-glass,
+.ml-metric-card,
+.ai-solution-preview,
+html[data-theme="light"] .card,
+html[data-theme="light"] .card-enterprise,
+html[data-theme="light"] .stat-card,
+html[data-theme="light"] .quick-action-card,
+html[data-theme="light"] .chart-container-card,
+html[data-theme="light"] .table-custom,
+html[data-theme="light"] .form-card,
+html[data-theme="light"] .glass-card,
+html[data-theme="light"] .emp-glass-card,
+html[data-theme="light"] .chat-card,
+html[data-theme="light"] .auth-glass-card,
+html[data-theme="light"] .auth-glass-card-sm,
+html[data-theme="light"] .auth-card-enterprise,
+html[data-theme="light"] .mobile-ticket-card,
+html[data-theme="light"] .mobile-emp-card,
+html[data-theme="light"] .modal-content,
+html[data-theme="light"] .accordion-item,
+html[data-theme="light"] .chatbot-page-header,
+html[data-theme="light"] .chat-glass-card,
+html[data-theme="light"] .emp-metric-card,
+html[data-theme="light"] .glass-search-bar,
+html[data-theme="light"] .page-header-glass,
+html[data-theme="light"] .ml-metric-card,
+html[data-theme="light"] .ai-solution-preview {
+    background: rgba(255, 255, 255, 0.28) !important;
+    backdrop-filter: blur(22px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.60) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.88) !important;
+    box-shadow: 0 16px 40px -8px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+    color: #0f172a !important;
+}
+
+.card:hover,
+.card-enterprise:hover,
+.stat-card:hover,
+.quick-action-card:hover,
+.chart-container-card:hover,
+.glass-card:hover,
+.emp-glass-card:hover,
+html[data-theme="light"] .card:hover,
+html[data-theme="light"] .card-enterprise:hover,
+html[data-theme="light"] .stat-card:hover,
+html[data-theme="light"] .quick-action-card:hover,
+html[data-theme="light"] .chart-container-card:hover,
+html[data-theme="light"] .glass-card:hover,
+html[data-theme="light"] .emp-glass-card:hover {
+    background: rgba(255, 255, 255, 0.40) !important;
+    border-color: rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 22px 48px -8px rgba(37, 99, 235, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.80) !important;
+}
+
+.glass-surface,
+.demo-cred-card,
+.auth-left-panel,
+html[data-theme="light"] .glass-surface,
+html[data-theme="light"] .demo-cred-card,
+html[data-theme="light"] .auth-left-panel {
+    background: rgba(255, 255, 255, 0.22) !important;
+    backdrop-filter: blur(18px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.52) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+}
+
+html[data-theme="light"] .demo-cred-card:hover {
+    background: rgba(255, 255, 255, 0.38) !important;
+}
+
+.card-header,
+.card-footer,
+.modal-header,
+.modal-footer,
+.chat-footer,
+.chat-glass-header,
+.chat-glass-footer,
+.accordion-button,
+html[data-theme="light"] .card-header,
+html[data-theme="light"] .card-footer,
+html[data-theme="light"] .modal-header,
+html[data-theme="light"] .modal-footer,
+html[data-theme="light"] .chat-footer,
+html[data-theme="light"] .chat-glass-header,
+html[data-theme="light"] .chat-glass-footer,
+html[data-theme="light"] .accordion-button {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-color: rgba(255, 255, 255, 0.42) !important;
+}
+
+/* Override Bootstrap solid white/light utilities into transparent glass */
+.bg-white,
+html[data-theme="light"] .bg-white {
+    background-color: rgba(255, 255, 255, 0.28) !important;
+    backdrop-filter: blur(18px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+}
+
+.bg-light,
+html[data-theme="light"] .bg-light {
+    background-color: rgba(255, 255, 255, 0.20) !important;
+    backdrop-filter: blur(12px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
+}
+
+/* ------------------------------------------------------------
+   4. FROSTED GLASS CARDS & CONTAINERS (DARK MODE)
+   ------------------------------------------------------------ */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .card-enterprise,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .quick-action-card,
+html[data-theme="dark"] .chart-container-card,
+html[data-theme="dark"] .table-custom,
+html[data-theme="dark"] .form-card,
+html[data-theme="dark"] .glass-card,
+html[data-theme="dark"] .emp-glass-card,
+html[data-theme="dark"] .chat-card,
+html[data-theme="dark"] .auth-glass-card,
+html[data-theme="dark"] .auth-glass-card-sm,
+html[data-theme="dark"] .auth-card-enterprise,
+html[data-theme="dark"] .mobile-ticket-card,
+html[data-theme="dark"] .mobile-emp-card,
+html[data-theme="dark"] .modal-content,
+html[data-theme="dark"] .accordion-item,
+html[data-theme="dark"] .chatbot-page-header,
+html[data-theme="dark"] .chat-glass-card,
+html[data-theme="dark"] .emp-metric-card,
+html[data-theme="dark"] .glass-search-bar,
+html[data-theme="dark"] .page-header-glass,
+html[data-theme="dark"] .ml-metric-card,
+html[data-theme="dark"] .ai-solution-preview {
+    background: rgba(12, 18, 40, 0.36) !important;
+    backdrop-filter: blur(22px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.32) !important;
+    box-shadow: 0 20px 48px -8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .card:hover,
+html[data-theme="dark"] .card-enterprise:hover,
+html[data-theme="dark"] .stat-card:hover,
+html[data-theme="dark"] .quick-action-card:hover,
+html[data-theme="dark"] .chart-container-card:hover,
+html[data-theme="dark"] .glass-card:hover,
+html[data-theme="dark"] .emp-glass-card:hover {
+    background: rgba(16, 24, 52, 0.46) !important;
+    border-color: rgba(96, 165, 250, 0.45) !important;
+    box-shadow: 0 24px 54px -8px rgba(0, 0, 0, 0.55), 0 0 22px rgba(59, 130, 246, 0.18) !important;
+}
+
+html[data-theme="dark"] .glass-surface,
+html[data-theme="dark"] .demo-cred-card,
+html[data-theme="dark"] .auth-left-panel {
+    background: rgba(15, 23, 42, 0.32) !important;
+    backdrop-filter: blur(16px) saturate(175%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-theme="dark"] .card-header,
+html[data-theme="dark"] .card-footer,
+html[data-theme="dark"] .modal-header,
+html[data-theme="dark"] .modal-footer,
+html[data-theme="dark"] .chat-footer,
+html[data-theme="dark"] .chat-glass-header,
+html[data-theme="dark"] .chat-glass-footer,
+html[data-theme="dark"] .accordion-button {
+    background: rgba(10, 15, 36, 0.28) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .bg-white {
+    background-color: rgba(12, 18, 40, 0.36) !important;
+    backdrop-filter: blur(18px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .bg-light {
+    background-color: rgba(15, 23, 42, 0.30) !important;
+    backdrop-filter: blur(12px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
+    color: #e2e8f0 !important;
+}
+
+/* ------------------------------------------------------------
+   5. TRANSPARENT FORM INPUTS, SELECTS & TEXTAREAS
+   ------------------------------------------------------------ */
+.form-control,
+.form-select,
+.input-group-text,
+.glass-input-group .form-control,
+.glass-input-group .input-group-text,
+.glass-input-group .btn-glass-toggle,
+html[data-theme="light"] .form-control,
+html[data-theme="light"] .form-select,
+html[data-theme="light"] .input-group-text,
+html[data-theme="light"] .glass-input-group .form-control,
+html[data-theme="light"] .glass-input-group .input-group-text,
+html[data-theme="light"] .glass-input-group .btn-glass-toggle {
+    background: rgba(255, 255, 255, 0.26) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-color: rgba(255, 255, 255, 0.58) !important;
+    color: #0f172a !important;
+}
+
+.form-control::placeholder,
+textarea::placeholder,
+html[data-theme="light"] .glass-input-group .form-control::placeholder {
+    color: #334155 !important;
+}
+
+.form-control:focus,
+.form-select:focus,
+.glass-input-group .form-control:focus,
+html[data-theme="light"] .form-control:focus,
+html[data-theme="light"] .form-select:focus,
+html[data-theme="light"] .glass-input-group .form-control:focus {
+    background: rgba(255, 255, 255, 0.44) !important;
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.20) !important;
+    color: #0f172a !important;
+}
+
+.form-select option {
+    background: #f8fafc;
+    color: #0f172a;
+}
+
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .form-select,
+html[data-theme="dark"] .input-group-text,
+html[data-theme="dark"] .glass-input-group .form-control,
+html[data-theme="dark"] .glass-input-group .input-group-text,
+html[data-theme="dark"] .glass-input-group .btn-glass-toggle {
+    background: rgba(15, 23, 42, 0.34) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-color: rgba(255, 255, 255, 0.20) !important;
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .form-control::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: rgba(226, 232, 240, 0.65) !important;
+}
+
+html[data-theme="dark"] .form-control:focus,
+html[data-theme="dark"] .form-select:focus,
+html[data-theme="dark"] .glass-input-group .form-control:focus {
+    background: rgba(15, 23, 42, 0.52) !important;
+    border-color: #60a5fa !important;
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.25) !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .form-select option {
+    background: #0f172a;
+    color: #f8fafc;
+}
+
+/* ------------------------------------------------------------
+   6. TRANSPARENT GLASS TABLES
+   ------------------------------------------------------------ */
+.table,
+.table > :not(caption) > * > *,
+html[data-theme="light"] .table,
+html[data-theme="light"] .table tbody td {
+    background-color: transparent !important;
+}
+
+.table thead th,
+thead.table-light th,
+.table-custom thead th,
+html[data-theme="light"] .table thead th,
+html[data-theme="light"] thead.table-light th,
+html[data-theme="light"] .table-custom thead th {
+    background: rgba(255, 255, 255, 0.24) !important;
+    backdrop-filter: blur(10px);
+    color: #0f172a !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.55) !important;
+}
+
+.table-hover tbody tr:hover,
+.click-row:hover,
+html[data-theme="light"] .table-hover tbody tr:hover,
+html[data-theme="light"] .click-row:hover {
+    background-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+html[data-theme="dark"] .table thead th,
+html[data-theme="dark"] thead.table-light th,
+html[data-theme="dark"] .table-custom thead th {
+    background: rgba(15, 23, 42, 0.42) !important;
+    color: #cbd5e1 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-theme="dark"] .table-hover tbody tr:hover,
+html[data-theme="dark"] .click-row:hover {
+    background-color: rgba(59, 130, 246, 0.18) !important;
+}
+
+/* ------------------------------------------------------------
+   7. NAVBAR, FOOTER, DROPDOWNS & CHAT BUBBLES
+   ------------------------------------------------------------ */
+html[data-theme="light"] .navbar-enterprise {
+    background: rgba(255, 255, 255, 0.28) !important;
+    backdrop-filter: blur(24px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.55) !important;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] .navbar-enterprise.scrolled {
+    background: rgba(255, 255, 255, 0.42) !important;
+}
+
+html[data-theme="dark"] .navbar-enterprise {
+    background: rgba(8, 12, 34, 0.38) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-theme="dark"] .navbar-enterprise.scrolled {
+    background: rgba(8, 12, 34, 0.56) !important;
+}
+
+.footer-enterprise,
+html[data-theme="light"] .footer-enterprise {
+    background: rgba(255, 255, 255, 0.24) !important;
+    backdrop-filter: blur(18px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.50) !important;
+    color: #0f172a !important;
+}
+
+.footer-enterprise strong,
+html[data-theme="light"] .footer-enterprise strong {
+    color: #090e1a !important;
+}
+
+html[data-theme="dark"] .footer-enterprise {
+    background: rgba(8, 12, 34, 0.38) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: rgba(255, 255, 255, 0.72) !important;
+}
+
+html[data-theme="dark"] .footer-enterprise strong {
+    color: #ffffff !important;
+}
+
+.dropdown-menu,
+.dropdown-menu.glass-dropdown,
+html[data-theme="light"] .dropdown-menu,
+html[data-theme="light"] .dropdown-menu.glass-dropdown {
+    background: rgba(255, 255, 255, 0.38) !important;
+    backdrop-filter: blur(24px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.62) !important;
+}
+
+html[data-theme="dark"] .dropdown-menu,
+html[data-theme="dark"] .dropdown-menu.glass-dropdown {
+    background: rgba(12, 18, 42, 0.58) !important;
+    backdrop-filter: blur(24px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+}
+
+.chat-messages,
+.chat-messages.bg-chatbot-surface,
+.chat-messages-glass,
+html[data-theme="light"] .chat-messages,
+html[data-theme="light"] .chat-messages.bg-chatbot-surface,
+html[data-theme="light"] .chat-messages-glass {
+    background: rgba(255, 255, 255, 0.16) !important;
+    backdrop-filter: blur(12px) !important;
+}
+
+html[data-theme="dark"] .chat-messages,
+html[data-theme="dark"] .chat-messages.bg-chatbot-surface,
+html[data-theme="dark"] .chat-messages-glass {
+    background: rgba(10, 15, 36, 0.24) !important;
+}
+
+.message-row.ai .message-bubble,
+.bubble-assistant,
+html[data-theme="light"] .message-row.ai .message-bubble,
+html[data-theme="light"] .bubble-assistant {
+    background: rgba(255, 255, 255, 0.32) !important;
+    backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.55) !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="dark"] .message-row.ai .message-bubble,
+html[data-theme="dark"] .bubble-assistant {
+    background: rgba(18, 28, 56, 0.46) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: #f8fafc !important;
+}
+
+.list-group-item,
+html[data-theme="light"] .list-group-item {
+    background: rgba(255, 255, 255, 0.22) !important;
+    border-color: rgba(255, 255, 255, 0.45) !important;
+}
+
+html[data-theme="dark"] .list-group-item {
+    background: rgba(15, 23, 42, 0.32) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: #f1f5f9 !important;
+}
+
+.alert {
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+
+/* ------------------------------------------------------------
+   8. TEXT CONTRAST & LEGIBILITY ON TRANSLUCENT GLASS
+   ------------------------------------------------------------ */
+html[data-theme="light"] .text-body,
+html[data-theme="light"] .metric-value {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .text-muted,
+html[data-theme="light"] .metric-label {
+    color: #1e293b !important;
+}
+
+html[data-theme="dark"] .text-body,
+html[data-theme="dark"] .metric-value {
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .text-muted,
+html[data-theme="dark"] .metric-label {
+    color: #cbd5e1 !important;
+}
+
+/* Preserve clean white background when printing PDF */
+@media print {
+    body,
+    .card,
+    .card-enterprise,
+    .stat-card,
+    .glass-surface,
+    .table,
+    .table thead th {
+        background: #ffffff !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        color: #000000 !important;
+    }
+}

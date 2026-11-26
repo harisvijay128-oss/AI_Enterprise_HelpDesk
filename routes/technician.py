@@ -11,6 +11,7 @@ from services.ticket_service import (
 )
 from database.database import get_db
 from utils.decorators import role_required
+from utils.security import sanitize_text
 
 technician_bp = Blueprint("technician", __name__, url_prefix="/technician")
 
@@ -79,7 +80,7 @@ def add_comment(ticket_id):
     if not technician_can_access(ticket_id, session["user_id"]):
         flash("Ticket not found or not assigned to you.", "danger")
         return redirect(url_for("technician.tickets"))
-    comment = request.form.get("comment", "")
+    comment = sanitize_text(request.form.get("comment", ""), max_length=2000)
     success, message = add_ticket_comment(ticket_id, session["user_id"], comment)
     flash(message, "success" if success else "danger")
     return redirect(url_for("technician.ticket_detail", ticket_id=ticket_id))

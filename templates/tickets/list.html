@@ -1,108 +1,133 @@
 {% extends "base.html" %}
 
-{% block title %}{% if portal == 'employee' %}My Tickets{% elif portal == 'technician' %}Assigned Tickets{% else %}All Support Tickets{% endif %} | Phoenix Softech Help Desk{% endblock %}
+{% block title %}{% if portal == 'employee' %}My Tickets{% elif portal == 'technician' %}Assigned Tickets{% else %}All Support Tickets{% endif %} | Resolvix{% endblock %}
 {% block body_class %}bg-tickets-page{% endblock %}
 
 {% block content %}
 <div class="py-3">
-    <!-- Header -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+
+    <!-- ══════════════════════════════════
+         PAGE HEADER
+    ══════════════════════════════════ -->
+    <div class="card card-enterprise rounded-4 p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-            <span class="badge bg-primary-subtle text-primary fw-semibold px-2 py-1 mb-1">
+            <span class="badge rounded-pill fw-semibold mb-1"
+                  style="background:rgba(59,130,246,0.12); color:#2563eb; border:1px solid rgba(59,130,246,0.2); font-size:0.75rem;">
                 {% if portal == 'employee' %}Employee Portal{% elif portal == 'technician' %}Technician Workspace{% else %}IT Service Management{% endif %}
             </span>
-            <h3 class="fw-bold text-dark mb-1">
+            <h3 class="fw-bold mb-1">
                 {% if portal == 'employee' %}My Support Requests{% elif portal == 'technician' %}My Assigned Tickets{% else %}All Enterprise Tickets{% endif %}
             </h3>
             <p class="text-muted small mb-0">Browse, filter, and track IT support ticket lifecycles and resolutions.</p>
         </div>
-        <div class="mt-3 mt-md-0">
-            {% if portal == 'employee' %}
-                <a href="{{ url_for('employee.create') }}" class="btn btn-primary rounded-pill px-4 shadow-sm fw-semibold">
-                    <i class="bi bi-plus-circle me-1"></i> New Ticket
-                </a>
-            {% endif %}
-        </div>
+        {% if portal == 'employee' %}
+            <a href="{{ url_for('employee.create') }}"
+               class="btn btn-primary rounded-pill px-4 shadow-sm fw-semibold d-flex align-items-center gap-2">
+                <i class="bi bi-plus-circle-fill"></i> New Ticket
+            </a>
+        {% endif %}
     </div>
 
-    <!-- Search & Filter Controls -->
-    <div class="row g-2 mb-3 align-items-center">
-        <div class="col-md-6 col-lg-5">
-            <div class="input-group">
-                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                <input type="text" id="tableSearchInput" class="form-control border-start-0 ps-0" placeholder="Search by ticket #, subject, queue, or employee...">
+    <!-- ══════════════════════════════════
+         FILTER BAR + BADGE LEGEND
+    ══════════════════════════════════ -->
+    <div class="card card-enterprise rounded-4 p-3 mb-3">
+        <div class="row g-2 align-items-center">
+            <!-- Search -->
+            <div class="col-md-5 col-lg-4">
+                <div class="input-group">
+                    <span class="input-group-text rounded-start-3 bg-transparent text-primary">
+                        <i class="bi bi-search" style="font-size:.85rem;"></i>
+                    </span>
+                    <input type="text" id="tableSearchInput"
+                           class="form-control rounded-end-3"
+                           placeholder="Search ticket #, subject, queue…">
+                </div>
+            </div>
+
+            <!-- Record count -->
+            <div class="col-md-4">
+                <span class="text-muted small">
+                    Showing <strong id="ticketCountBadge">{{ tickets|length }}</strong> ticket records
+                </span>
+            </div>
+
+            <!-- Priority Badge Legend -->
+            <div class="col-md-3 col-lg-4 d-flex gap-2 flex-wrap justify-content-md-end align-items-center">
+                <span class="text-muted" style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.06em;">Priority:</span>
+                <span class="badge priority-low" style="font-size:.7rem;">Low</span>
+                <span class="badge priority-medium" style="font-size:.7rem;">Medium</span>
+                <span class="badge priority-high" style="font-size:.7rem;">High</span>
+                <span class="badge priority-critical" style="font-size:.7rem;">Critical</span>
             </div>
         </div>
-        <div class="col-md-6 col-lg-7 text-md-end text-muted small">
-            <span>Showing <strong id="ticketCountBadge">{{ tickets|length }}</strong> total ticket records</span>
-        </div>
     </div>
 
-    <!-- Tickets Card Container -->
-    <div class="card card-enterprise overflow-hidden">
+    <!-- ══════════════════════════════════
+         TICKETS TABLE GLASS CARD
+    ══════════════════════════════════ -->
+    <div class="card card-enterprise rounded-4 overflow-hidden mb-4">
+
         {% if tickets %}
-            <!-- Desktop Table View (Hidden on mobile) -->
+            <!-- Desktop Table -->
             <div class="table-responsive d-none d-md-block">
-                <table class="table table-hover align-middle mb-0 table-searchable">
-                    <thead class="table-light small text-uppercase text-muted">
-                        <tr>
-                            <th class="ps-4">Ticket #</th>
-                            <th>Subject</th>
+                <table class="table table-hover align-middle mb-0 table-searchable" style="font-size:0.925rem;">
+                    <thead>
+                        <tr class="text-muted small text-uppercase" style="font-size:0.72rem; letter-spacing:.06em;">
+                            <th class="ps-4 py-3 fw-semibold">Ticket #</th>
+                            <th class="py-3 fw-semibold">Subject</th>
                             {% if portal != 'employee' %}
-                                <th>Employee</th>
+                                <th class="py-3 fw-semibold">Employee</th>
                             {% endif %}
-                            <th>Support Queue</th>
-                            <th>Priority</th>
-                            <th>Status</th>
+                            <th class="py-3 fw-semibold">Support Queue</th>
+                            <th class="py-3 fw-semibold">Priority</th>
+                            <th class="py-3 fw-semibold">Status</th>
                             {% if portal != 'technician' %}
-                                <th>Technician</th>
+                                <th class="py-3 fw-semibold">Technician</th>
                             {% endif %}
-                            <th>Last Updated</th>
-                            <th class="text-end pe-4">Action</th>
+                            <th class="py-3 fw-semibold">Last Updated</th>
+                            <th class="py-3 pe-4 fw-semibold text-end">Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for ticket in tickets %}
                             {% set detail_url = url_for('employee.ticket_detail', ticket_id=ticket.id) if portal == 'employee' else (url_for('technician.ticket_detail', ticket_id=ticket.id) if portal == 'technician' else url_for('admin.ticket_detail', ticket_id=ticket.id)) %}
-                            <tr class="click-row" data-href="{{ detail_url }}">
-                                <td class="ps-4 fw-bold font-monospace text-primary">
+                            <tr class="click-row" data-href="{{ detail_url }}"
+                                style="cursor:pointer; transition:background .15s;">
+                                <td class="ps-4 fw-bold font-monospace text-primary" style="font-size:0.82rem;">
                                     <span class="copy-badge" data-copy="{{ ticket.ticket_number }}" title="Click to copy">
                                         {{ ticket.ticket_number }}
                                     </span>
                                 </td>
                                 <td>
-                                    <span class="fw-semibold text-dark d-block text-truncate" style="max-width: 260px;">{{ ticket.subject }}</span>
+                                    <span class="fw-semibold text-body d-block text-truncate" style="max-width:260px;">{{ ticket.subject }}</span>
                                 </td>
                                 {% if portal != 'employee' %}
                                     <td>
-                                        <div class="small fw-semibold text-dark">{{ ticket.employee_name }}</div>
-                                        <div class="small text-muted" style="font-size: 0.75rem;">{{ ticket.employee_email }}</div>
+                                        <div class="small fw-semibold text-body">{{ ticket.employee_name }}</div>
+                                        <div class="small text-muted" style="font-size:0.72rem;">{{ ticket.employee_email }}</div>
                                     </td>
                                 {% endif %}
                                 <td>
-                                    <span class="badge bg-light text-dark border">{{ ticket.queue or 'General' }}</span>
+                                    <span class="badge rounded-pill px-2 py-1"
+                                          style="background:rgba(100,116,139,0.12); color:inherit; font-size:0.78rem;">{{ ticket.queue or 'General' }}</span>
                                 </td>
-                                <td>
-                                    <span class="badge priority-{{ ticket.priority|lower }}">{{ ticket.priority or 'Medium' }}</span>
-                                </td>
-                                <td>
-                                    <span class="badge status-{{ ticket.status|lower }}"><span class="status-dot"></span> {{ ticket.status.replace('_', ' ') }}</span>
-                                </td>
+                                <td><span class="badge priority-{{ ticket.priority|lower }}">{{ ticket.priority or 'Medium' }}</span></td>
+                                <td><span class="badge status-{{ ticket.status|lower }}"><span class="status-dot"></span> {{ ticket.status.replace('_', ' ') }}</span></td>
                                 {% if portal != 'technician' %}
                                     <td>
                                         {% if ticket.technician_name %}
-                                            <span class="small text-dark"><i class="bi bi-person-badge text-muted me-1"></i>{{ ticket.technician_name }}</span>
+                                            <span class="small text-body"><i class="bi bi-person-badge text-muted me-1"></i>{{ ticket.technician_name }}</span>
                                         {% else %}
                                             <span class="text-muted small fst-italic">Unassigned</span>
                                         {% endif %}
                                     </td>
                                 {% endif %}
-                                <td class="small text-muted">
-                                    {{ ticket.updated_at.strftime('%b %d, %Y') }}
-                                </td>
+                                <td class="small text-muted">{{ ticket.updated_at.strftime('%b %d, %Y') }}</td>
                                 <td class="text-end pe-4">
-                                    <a href="{{ detail_url }}" class="btn btn-sm btn-light border rounded-pill px-3">
-                                        View <i class="bi bi-chevron-right ms-1"></i>
+                                    <a href="{{ detail_url }}"
+                                       class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
+                                        View <i class="bi bi-chevron-right ms-1" style="font-size:.7rem;"></i>
                                     </a>
                                 </td>
                             </tr>
@@ -111,21 +136,22 @@
                 </table>
             </div>
 
-            <!-- Mobile Card Transformation (Visible only on mobile devices) -->
+            <!-- Mobile Card List -->
             <div class="d-md-none p-3">
                 {% for ticket in tickets %}
                     {% set detail_url = url_for('employee.ticket_detail', ticket_id=ticket.id) if portal == 'employee' else (url_for('technician.ticket_detail', ticket_id=ticket.id) if portal == 'technician' else url_for('admin.ticket_detail', ticket_id=ticket.id)) %}
-                    <div class="mobile-ticket-card card p-3 mb-3 border shadow-sm rounded-3">
+                    <div class="rounded-3 p-3 mb-3 glass-surface">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="font-monospace text-primary fw-bold">{{ ticket.ticket_number }}</span>
+                            <span class="font-monospace text-primary fw-bold small">{{ ticket.ticket_number }}</span>
                             <span class="badge status-{{ ticket.status|lower }}"><span class="status-dot"></span> {{ ticket.status.replace('_', ' ') }}</span>
                         </div>
-                        <h6 class="fw-bold text-dark mb-1">{{ ticket.subject }}</h6>
+                        <h6 class="fw-bold text-body mb-1">{{ ticket.subject }}</h6>
                         {% if portal != 'employee' %}
                             <div class="small text-muted mb-2">Employee: {{ ticket.employee_name }}</div>
                         {% endif %}
                         <div class="d-flex flex-wrap gap-2 mb-3">
-                            <span class="badge bg-light text-dark border">{{ ticket.queue or 'General' }}</span>
+                            <span class="badge rounded-pill"
+                                  style="background:rgba(100,116,139,0.12); color:inherit; font-size:0.78rem;">{{ ticket.queue or 'General' }}</span>
                             <span class="badge priority-{{ ticket.priority|lower }}">{{ ticket.priority or 'Medium' }}</span>
                             {% if portal != 'technician' and ticket.technician_name %}
                                 <span class="badge bg-secondary-subtle text-secondary"><i class="bi bi-person me-1"></i>{{ ticket.technician_name }}</span>
@@ -140,15 +166,28 @@
                     </div>
                 {% endfor %}
             </div>
+
         {% else %}
-            <div class="text-center py-5">
-                <div class="stat-icon bg-light text-muted mx-auto mb-3 rounded-circle" style="width: 64px; height: 64px;">
-                    <i class="bi bi-ticket-perforated fs-2 opacity-50"></i>
+            <!-- Empty State -->
+            <div class="text-center py-5 px-4">
+                <div class="mx-auto rounded-circle d-flex align-items-center justify-content-center mb-3"
+                     style="width:72px; height:72px; background:rgba(59,130,246,0.08); border:2px dashed rgba(59,130,246,0.25);">
+                    <i class="bi bi-ticket-perforated fs-2 text-primary opacity-50"></i>
                 </div>
-                <h5 class="fw-bold text-dark mb-1">No Tickets Found</h5>
-                <p class="text-muted small mb-0">No support tickets match the current selection.</p>
+                <h5 class="fw-bold text-body mb-1">No Tickets Found</h5>
+                <p class="text-muted small mb-4">No support tickets match the current selection.</p>
+                {% if portal == 'employee' %}
+                    <a href="{{ url_for('employee.create') }}" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-plus-circle me-1"></i> Create Your First Ticket
+                    </a>
+                {% endif %}
             </div>
         {% endif %}
     </div>
+
 </div>
+
+<style>
+.click-row:hover td { background: rgba(59,130,246,0.03); }
+</style>
 {% endblock %}

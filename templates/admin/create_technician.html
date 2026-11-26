@@ -12,7 +12,7 @@
                     <span class="badge bg-danger-subtle text-danger fw-semibold px-2.5 py-1 mb-1">
                         <i class="bi bi-person-plus-fill me-1"></i> Staff Administration
                     </span>
-                    <h3 class="fw-bold text-dark mb-0">Add New Technician</h3>
+                    <h3 class="fw-bold text-body mb-0">Add New Technician</h3>
                 </div>
                 <a href="{{ url_for('admin.technicians') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
                     <i class="bi bi-arrow-left me-1"></i> Back to Roster
@@ -25,7 +25,7 @@
                 <div class="mb-3">
                     <label for="full_name" class="form-label small fw-semibold">Technician Full Name</label>
                     <div class="input-group">
-                        <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-person"></i></span>
+                        <span class="input-group-text bg-transparent text-muted border-end-0"><i class="bi bi-person"></i></span>
                         <input type="text" class="form-control border-start-0 ps-0" id="full_name" name="full_name" placeholder="e.g. Sarah Connor" required autofocus>
                     </div>
                 </div>
@@ -41,7 +41,7 @@
                     <div class="col-md-6 mb-3">
                         <label for="organization" class="form-label small fw-semibold">Company / Vendor Name</label>
                         <div class="input-group">
-                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-building"></i></span>
+                            <span class="input-group-text bg-transparent text-muted border-end-0"><i class="bi bi-building"></i></span>
                             <input type="text" class="form-control border-start-0 ps-0" id="organization" name="organization" value="Phoenix Softech" placeholder="e.g. Phoenix Softech or Apex Hardware">
                         </div>
                     </div>
@@ -51,14 +51,14 @@
                     <div class="col-md-6 mb-3">
                         <label for="email" class="form-label small fw-semibold">Email Address</label>
                         <div class="input-group">
-                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-envelope"></i></span>
+                            <span class="input-group-text bg-transparent text-muted border-end-0"><i class="bi bi-envelope"></i></span>
                             <input type="email" class="form-control border-start-0 ps-0" id="email" name="email" placeholder="sarah@sample.com" required>
                         </div>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label for="employee_id" class="form-label small fw-semibold">Staff / Contractor ID</label>
                         <div class="input-group">
-                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-badge-ad"></i></span>
+                            <span class="input-group-text bg-transparent text-muted border-end-0"><i class="bi bi-badge-ad"></i></span>
                             <input type="text" class="form-control border-start-0 ps-0" id="employee_id" name="employee_id" placeholder="TECH-101">
                         </div>
                     </div>
@@ -80,7 +80,7 @@
                     <div class="col-md-6 mb-3">
                         <label for="phone" class="form-label small fw-semibold">Phone Contact</label>
                         <div class="input-group">
-                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-telephone"></i></span>
+                            <span class="input-group-text bg-transparent text-muted border-end-0"><i class="bi bi-telephone"></i></span>
                             <input type="text" class="form-control border-start-0 ps-0" id="phone" name="phone" placeholder="+1-555-0199">
                         </div>
                     </div>
@@ -89,9 +89,9 @@
                 <div class="mb-4">
                     <label for="password" class="form-label small fw-semibold">Initial Access Password</label>
                     <div class="input-group">
-                        <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-key"></i></span>
+                        <span class="input-group-text bg-transparent text-muted border-end-0"><i class="bi bi-key"></i></span>
                         <input type="password" class="form-control border-start-0 border-end-0 ps-0" id="password" name="password" placeholder="At least 8 characters" required>
-                        <button class="btn btn-light border border-start-0 text-muted password-toggle-btn" type="button" data-target="password" title="Toggle visibility">
+                        <button class="btn btn-outline-secondary border border-start-0 text-muted password-toggle-btn" type="button" data-target="password" title="Toggle visibility">
                             <i class="bi bi-eye"></i>
                         </button>
                     </div>

@@ -1,3 +1,9 @@
+try:
+    import pymysql
+    pymysql.install_as_MySQLdb()
+except Exception:
+    pass
+
 from flask_mysqldb import MySQL
 
 mysql = MySQL()

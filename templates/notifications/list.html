@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Notifications &amp; Activity Alerts | AI Enterprise Help Desk{% endblock %}
+{% block title %}Notifications &amp; Activity Alerts | Resolvix{% endblock %}
 {% block body_class %}bg-tickets-page{% endblock %}
 
 {% block content %}
@@ -12,11 +12,11 @@
                 <span class="badge bg-primary-subtle text-primary fw-semibold px-2.5 py-1 mb-1">
                     <i class="bi bi-bell-fill me-1"></i> Activity Feed
                 </span>
-                <h3 class="fw-bold text-dark mb-1">Alerts &amp; Notifications</h3>
+                <h3 class="fw-bold text-body mb-1">Alerts &amp; Notifications</h3>
                 <p class="text-muted small mb-0">Live status transitions, technician assignments, and communication updates.</p>
             </div>
             <div class="mt-2 mt-md-0">
-                <span class="badge bg-light text-muted border px-3 py-2">
+                <span class="badge glass-surface text-muted border px-3 py-2">
                     <i class="bi bi-check2-all text-success me-1"></i> All Marked as Read
                 </span>
             </div>
@@ -25,14 +25,14 @@
         {% if notifications %}
             <div class="vstack gap-3">
                 {% for n in notifications %}
-                    <div class="card card-enterprise p-3 bg-white border-start border-4 border-primary">
+                    <div class="card card-enterprise p-3 border-start border-4 border-primary">
                         <div class="d-flex align-items-start gap-3">
                             <div class="stat-icon bg-primary bg-opacity-10 text-primary rounded-circle mt-0.5" style="width: 40px; height: 40px; font-size: 1.1rem; flex-shrink: 0;">
                                 <i class="bi bi-bell-fill"></i>
                             </div>
                             <div class="flex-grow-1">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <h6 class="fw-bold text-dark mb-0">{{ n.title }}</h6>
+                                    <h6 class="fw-bold text-body mb-0">{{ n.title }}</h6>
                                     <span class="small text-muted" style="font-size: 0.775rem;">
                                         {{ n.created_at.strftime('%b %d, %Y &middot; %I:%M %p') }}
                                     </span>
@@ -44,11 +44,11 @@
                 {% endfor %}
             </div>
         {% else %}
-            <div class="card card-enterprise p-5 text-center bg-white">
-                <div class="stat-icon bg-light text-muted mx-auto mb-3 rounded-circle" style="width: 64px; height: 64px;">
+            <div class="card card-enterprise p-5 text-center">
+                <div class="stat-icon glass-surface text-muted mx-auto mb-3 rounded-circle" style="width: 64px; height: 64px;">
                     <i class="bi bi-bell-slash fs-2"></i>
                 </div>
-                <h5 class="fw-bold text-dark mb-1">No Active Notifications</h5>
+                <h5 class="fw-bold text-body mb-1">No Active Notifications</h5>
                 <p class="text-muted small mb-0">You're completely caught up! Updates regarding ticket progress, claims, and resolution milestones will appear here in real time.</p>
             </div>
         {% endif %}

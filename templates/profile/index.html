@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | Resolvix{% endblock %}
+{% block body_class %}bg-employee-page{% endblock %}
+
+{% block content %}
+<div class="py-3">
+    <!-- Header -->
+    <div class="glass-flex-between mb-4 pb-2 border-bottom">
+        <div>
+            <span class="badge bg-primary-subtle text-primary fw-semibold px-2 py-1 mb-1">
+                <i class="bi bi-person-badge me-1"></i> Account Identity &amp; Profile
+            </span>
+            <h2 class="fw-bold text-body mb-1">My Profile &amp; Preferences</h2>
+            <p class="text-muted small mb-0 smart-width-prose">
+                {% if user.role == 'ADMIN' %}
+                    View and directly update your Administrator profile details and profile photo.
+                {% else %}
+                    View your account details, upload a profile photo, or request profile changes (subject to Administrator approval).
+                {% endif %}
+            </p>
+        </div>
+        <a href="{{ url_for('dashboard_shortcut') }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+
+    {% if pending_request %}
+        <div class="alert alert-warning border-warning-subtle rounded-4 p-3 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2 shadow-sm">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-hourglass-split fs-4 text-warning"></i>
+                <div class="small">
+                    <strong>Pending Admin Approval:</strong> You submitted a profile detail update on
+                    <span class="font-monospace">{{ pending_request.created_at.strftime('%Y-%m-%d %H:%M') if pending_request.created_at else '' }}</span>.
+                    Your account will update automatically once the Manager approves it.
+                </div>
+            </div>
+            <span class="badge bg-warning text-dark rounded-pill px-3 py-1">PENDING REVIEW</span>
+        </div>
+    {% endif %}
+
+    <div class="glass-auto-grid-split mb-4">
+        <!-- LEFT: Profile Photo & Current Account Summary -->
+        <div class="card card-enterprise p-4 h-100">
+            <div class="text-center pb-4 mb-4 border-bottom">
+                <div class="position-relative d-inline-block mb-3">
+                    {% if user.profile_photo %}
+                        <img id="avatarPreviewImg"
+                             src="{{ url_for('static', filename=user.profile_photo) }}"
+                             alt="{{ user.full_name }}"
+                             class="rounded-circle object-fit-cover shadow border border-3 border-white border-opacity-75"
+                             style="width: 120px; height: 120px; aspect-ratio: 1/1;">
+                    {% else %}
+                        <div id="avatarPreviewFallback"
+                             class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white shadow border border-3 border-white border-opacity-75"
+                             style="width: 120px; height: 120px; aspect-ratio: 1/1; font-size: 2.6rem; background: linear-gradient(135deg, #3b82f6, #6366f1);">
+                            {{ (user.full_name or 'U')[0]|upper }}
+                        </div>
+                        <img id="avatarPreviewImg"
+                             src=""
+                             alt="Preview"
+                             class="rounded-circle object-fit-cover shadow border border-3 border-white border-opacity-75 d-none"
+                             style="width: 120px; height: 120px; aspect-ratio: 1/1;">
+                    {% endif %}
+                </div>
+
+                <h4 class="fw-bold text-body mb-1">{{ user.full_name }}</h4>
+                <p class="text-muted small mb-2">{{ user.email }}</p>
+                <div class="glass-flex-wrap justify-content-center mb-3">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1">{{ user.role }}</span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1">{{ user.status }}</span>
+                    {% if user.technician_type %}
+                        <span class="badge bg-info-subtle text-info border border-info-subtle px-3 py-1">{{ user.technician_type.replace('_', ' ') }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Upload / Remove Profile Photo Form -->
+                <form method="POST" action="{{ url_for('profile.upload_photo') }}" enctype="multipart/form-data" class="mt-3">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-2">
+                        <input type="file"
+                               name="profile_photo"
+                               id="profilePhotoInput"
+                               accept=".png,.jpg,.jpeg,.webp"
+                               class="form-control form-control-sm"
+                               required>
+                    </div>
+                    <div class="glass-flex-wrap justify-content-center">
+                        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4 fw-semibold">
+                            <i class="bi bi-camera-fill me-1"></i> Upload Photo
+                        </button>
+                    </div>
+                </form>
+                {% if user.profile_photo %}
+                    <form method="POST" action="{{ url_for('profile.remove_photo') }}" class="mt-2">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                            <i class="bi bi-trash me-1"></i> Remove Photo
+                        </button>
+                    </form>
+                {% endif %}
+                <div class="form-text small mt-2">PNG, JPG, JPEG, or WEBP up to 2 MB.</div>
+            </div>
+
+            <!-- Read-Only Current Details -->
+            <h6 class="fw-bold text-uppercase text-muted small mb-3"><i class="bi bi-card-list me-1"></i> Current Account Details</h6>
+            <div class="vstack gap-2 small">
+                <div class="glass-surface p-2.5 rounded-3 border d-flex justify-content-between">
+                    <span class="text-muted">Employee ID</span>
+                    <strong class="font-monospace text-body">{{ user.employee_id or 'Not Assigned' }}</strong>
+                </div>
+                <div class="glass-surface p-2.5 rounded-3 border d-flex justify-content-between">
+                    <span class="text-muted">Department</span>
+                    <strong class="text-body">{{ user.department or 'General' }}</strong>
+                </div>
+                <div class="glass-surface p-2.5 rounded-3 border d-flex justify-content-between">
+                    <span class="text-muted">Phone</span>
+                    <strong class="text-body">{{ user.phone or 'Not Provided' }}</strong>
+                </div>
+                <div class="glass-surface p-2.5 rounded-3 border d-flex justify-content-between">
+                    <span class="text-muted">Organization</span>
+                    <strong class="text-body">{{ user.organization or 'Phoenix Softech' }}</strong>
+                </div>
+                <div class="glass-surface p-2.5 rounded-3 border d-flex justify-content-between">
+                    <span class="text-muted">Member Since</span>
+                    <strong class="text-body font-monospace">{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else 'N/A' }}</strong>
+                </div>
+                <div class="glass-surface p-2.5 rounded-3 border d-flex justify-content-between">
+                    <span class="text-muted">Last Sign-In</span>
+                    <strong class="text-body font-monospace">{{ user.last_login.strftime('%Y-%m-%d %H:%M') if user.last_login else 'Current Session' }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Profile Detail Update (Direct for Admin, Admin-Approved for Others) -->
+        <div class="card card-enterprise p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3 pb-2 border-bottom">
+                <div>
+                    <h5 class="fw-bold text-body mb-1">
+                        <i class="bi bi-pencil-square text-primary me-2"></i>
+                        {% if user.role == 'ADMIN' %}Update Profile Details{% else %}Request Profile Details Update{% endif %}
+                    </h5>
+                    <p class="text-muted small mb-0">
+                        {% if user.role == 'ADMIN' %}
+                            As an Administrator, your profile changes are applied immediately.
+                        {% else %}
+                            Submitted changes are queued for Administrator review and applied after approval.
+                        {% endif %}
+                    </p>
+                </div>
+                {% if user.role == 'ADMIN' %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Instant Save</span>
+                {% else %}
+                    <span class="badge bg-info-subtle text-info border border-info-subtle">Admin Approved</span>
+                {% endif %}
+            </div>
+
+            <form method="POST" action="{{ url_for('profile.request_update') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label for="reqFullName" class="form-label small fw-semibold">Full Name <span class="text-danger">*</span></label>
+                    <input type="text" id="reqFullName" name="full_name" class="form-control" maxlength="150"
+                           value="{{ pending_request.requested_full_name if (pending_request and user.role != 'ADMIN') else user.full_name }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="reqEmail" class="form-label small fw-semibold">Corporate Email <span class="text-muted">(Read-Only)</span></label>
+                    <input type="email" id="reqEmail" class="form-control" value="{{ user.email }}" disabled readonly>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="reqDepartment" class="form-label small fw-semibold">Department</label>
+                        <input type="text" id="reqDepartment" name="department" class="form-control" maxlength="100"
+                               placeholder="e.g. IT, Engineering, HR"
+                               value="{{ pending_request.requested_department if (pending_request and user.role != 'ADMIN') else (user.department or '') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="reqPhone" class="form-label small fw-semibold">Phone Number</label>
+                        <input type="text" id="reqPhone" name="phone" class="form-control" maxlength="30"
+                               placeholder="e.g. +91 98765 43210"
+                               value="{{ pending_request.requested_phone if (pending_request and user.role != 'ADMIN') else (user.phone or '') }}">
+                    </div>
+                </div>
+
+                <div class="mb-{% if user.role == 'ADMIN' %}4{% else %}3{% endif %}">
+                    <label for="reqOrg" class="form-label small fw-semibold">Organization / Unit</label>
+                    <input type="text" id="reqOrg" name="organization" class="form-control" maxlength="150"
+                           placeholder="e.g. Phoenix Softech"
+                           value="{{ pending_request.requested_organization if (pending_request and user.role != 'ADMIN') else (user.organization or 'Phoenix Softech') }}">
+                </div>
+
+                {% if user.role != 'ADMIN' %}
+                    <div class="mb-4">
+                        <label for="reqReason" class="form-label small fw-semibold">Reason for Update <span class="text-muted">(Optional)</span></label>
+                        <textarea id="reqReason" name="reason" class="form-control" rows="2" maxlength="500"
+                                  placeholder="Briefly explain why you are updating these details...">{{ pending_request.reason if pending_request else '' }}</textarea>
+                    </div>
+                {% endif %}
+
+                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm w-100">
+                    {% if user.role == 'ADMIN' %}
+                        <i class="bi bi-check2-circle me-1"></i> Save Profile Changes
+                    {% else %}
+                        <i class="bi bi-send-check-fill me-1"></i> Submit Update Request for Admin Approval
+                    {% endif %}
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% if user.role != 'ADMIN' %}
+    <!-- Profile Update Request History -->
+    <div class="card card-enterprise overflow-hidden">
+        <div class="card-header bg-transparent py-3 px-4 d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0"><i class="bi bi-clock-history me-2 text-primary"></i> Profile Update Request History</h5>
+            <span class="badge bg-secondary-subtle text-secondary">{{ update_requests|length }} requests</span>
+        </div>
+        {% if update_requests %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small text-uppercase text-muted">
+                        <tr>
+                            <th class="ps-4">Submitted</th>
+                            <th>Requested Name</th>
+                            <th>Department</th>
+                            <th>Phone</th>
+                            <th>Organization</th>
+                            <th>Status</th>
+                            <th class="pe-4">Admin Note</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in update_requests %}
+                            <tr>
+                                <td class="ps-4 small font-monospace text-muted">{{ req.created_at.strftime('%Y-%m-%d %H:%M') if req.created_at else '' }}</td>
+                                <td class="fw-semibold text-body">{{ req.requested_full_name }}</td>
+                                <td class="small">{{ req.requested_department or '-' }}</td>
+                                <td class="small">{{ req.requested_phone or '-' }}</td>
+                                <td class="small">{{ req.requested_organization or '-' }}</td>
+                                <td>
+                                    {% if req.status == 'APPROVED' %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">APPROVED</span>
+                                    {% elif req.status == 'REJECTED' %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">REJECTED</span>
+                                    {% else %}
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">PENDING</span>
+                                    {% endif %}
+                                </td>
+                                <td class="pe-4 small text-muted">{{ req.admin_note or 'Awaiting review' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4 text-muted small">
+                No profile detail update requests submitted yet.
+            </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const input = document.getElementById("profilePhotoInput");
+    const previewImg = document.getElementById("avatarPreviewImg");
+    const fallbackEl = document.getElementById("avatarPreviewFallback");
+    if (input && previewImg) {
+        input.addEventListener("change", (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                previewImg.src = ev.target.result;
+                previewImg.classList.remove("d-none");
+                if (fallbackEl) fallbackEl.classList.add("d-none");
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+});
+</script>
+{% endblock %}

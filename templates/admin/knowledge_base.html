@@ -4,20 +4,86 @@
 {% block body_class %}bg-admin-page{% endblock %}
 
 {% block content %}
+<style>
+    .kb-actions-cluster {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.4rem;
+        flex-wrap: nowrap;
+    }
+    .kb-action-btn {
+        width: 34px;
+        height: 34px;
+        padding: 0 !important;
+        min-height: 34px !important;
+        border-radius: 10px !important;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .kb-action-btn:hover {
+        transform: translateY(-2px);
+    }
+    .kb-action-view {
+        background: rgba(6, 182, 212, 0.14) !important;
+        border: 1px solid rgba(6, 182, 212, 0.38) !important;
+        color: #0891b2 !important;
+    }
+    .kb-action-view:hover {
+        background: rgba(6, 182, 212, 0.28) !important;
+        box-shadow: 0 4px 12px rgba(6, 182, 212, 0.28);
+    }
+    .kb-action-edit {
+        background: rgba(59, 130, 246, 0.14) !important;
+        border: 1px solid rgba(59, 130, 246, 0.38) !important;
+        color: #2563eb !important;
+    }
+    .kb-action-edit:hover {
+        background: rgba(59, 130, 246, 0.28) !important;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.28);
+    }
+    .kb-action-toggle {
+        background: rgba(245, 158, 11, 0.14) !important;
+        border: 1px solid rgba(245, 158, 11, 0.38) !important;
+        color: #d97706 !important;
+    }
+    .kb-action-toggle:hover {
+        background: rgba(245, 158, 11, 0.28) !important;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
+    }
+    .kb-action-delete {
+        background: rgba(239, 68, 68, 0.14) !important;
+        border: 1px solid rgba(239, 68, 68, 0.38) !important;
+        color: #dc2626 !important;
+    }
+    .kb-action-delete:hover {
+        background: rgba(239, 68, 68, 0.28) !important;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.28);
+    }
+    html[data-theme="dark"] .kb-action-view { color: #22d3ee !important; }
+    html[data-theme="dark"] .kb-action-edit { color: #60a5fa !important; }
+    html[data-theme="dark"] .kb-action-toggle { color: #fbbf24 !important; }
+    html[data-theme="dark"] .kb-action-delete { color: #f87171 !important; }
+</style>
+
 <div class="py-3">
     <!-- Header -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+    <div class="glass-flex-between mb-4 pb-2 border-bottom">
         <div>
             <span class="badge bg-primary-subtle text-primary fw-semibold px-2 py-1 mb-1">
                 <i class="bi bi-cpu me-1"></i> Phase 3: RAG Knowledge Engine
             </span>
-            <h3 class="fw-bold text-dark mb-1">Enterprise Knowledge Base Management</h3>
-            <p class="text-muted small mb-0">
+            <h3 class="fw-bold text-body mb-1">Enterprise Knowledge Base Management</h3>
+            <p class="text-muted small mb-0 smart-width-prose">
                 Curate troubleshooting procedures, manage vector search articles, and track self-service resolution analytics.
             </p>
         </div>
-        <div class="d-flex gap-2 mt-3 mt-md-0">
-            <button class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#newArticleModal">
+        <div class="glass-flex-wrap mt-2 mt-md-0">
+            <button type="button" id="newArticleBtn" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#newArticleModal">
                 <i class="bi bi-plus-circle me-1"></i> New Troubleshooting Article
             </button>
             <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
@@ -26,68 +92,60 @@
         </div>
     </div>
 
-    <!-- Metric Cards -->
-    <div class="row g-3 mb-4">
-        <div class="col-sm-6 col-lg-3">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="metric-label">Total Articles</div>
-                        <div class="metric-value">{{ metrics.total }}</div>
-                    </div>
-                    <div class="stat-icon bg-primary bg-opacity-10 text-primary">
-                        <i class="bi bi-journal-text"></i>
-                    </div>
+    <!-- Metric Cards (Auto-Fit Grid) -->
+    <div class="glass-auto-grid mb-4">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="metric-label">Total Articles</div>
+                    <div class="metric-value">{{ metrics.total }}</div>
+                </div>
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                    <i class="bi bi-journal-text"></i>
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-lg-3">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="metric-label">Active In Search</div>
-                        <div class="metric-value text-success">{{ metrics.active }}</div>
-                    </div>
-                    <div class="stat-icon bg-success bg-opacity-10 text-success">
-                        <i class="bi bi-check-circle-fill"></i>
-                    </div>
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="metric-label">Active In Search</div>
+                    <div class="metric-value text-success">{{ metrics.active }}</div>
+                </div>
+                <div class="stat-icon bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-check-circle-fill"></i>
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-lg-3">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="metric-label">Total Consultations</div>
-                        <div class="metric-value text-info">{{ metrics.views }}</div>
-                    </div>
-                    <div class="stat-icon bg-info bg-opacity-10 text-info">
-                        <i class="bi bi-eye-fill"></i>
-                    </div>
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="metric-label">Total Consultations</div>
+                    <div class="metric-value text-info">{{ metrics.views }}</div>
+                </div>
+                <div class="stat-icon bg-info bg-opacity-10 text-info">
+                    <i class="bi bi-eye-fill"></i>
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-lg-3">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="metric-label">Helpful Confirmations</div>
-                        <div class="metric-value text-warning">{{ metrics.helpful }}</div>
-                    </div>
-                    <div class="stat-icon bg-warning bg-opacity-10 text-warning">
-                        <i class="bi bi-hand-thumbs-up-fill"></i>
-                    </div>
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="metric-label">Helpful Confirmations</div>
+                    <div class="metric-value text-warning">{{ metrics.helpful }}</div>
+                </div>
+                <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                    <i class="bi bi-hand-thumbs-up-fill"></i>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Filter and Search Bar -->
-    <div class="card card-enterprise p-3.5 mb-4">
+    <div class="card card-enterprise p-3 mb-4">
         <form method="GET" action="{{ url_for('admin.knowledge_base') }}" class="row g-2 align-items-center">
             <div class="col-md-5">
                 <div class="input-group">
-                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <span class="input-group-text border-end-0 text-muted"><i class="bi bi-search"></i></span>
                     <input type="text" name="q" value="{{ search_query }}" class="form-control border-start-0 ps-0" placeholder="Search by title, keyword, symptom, or KB code...">
                 </div>
             </div>
@@ -131,12 +189,12 @@
                     </thead>
                     <tbody>
                         {% for art in articles %}
-                            <tr class="{% if not art.is_active %}opacity-50 bg-light{% endif %}">
+                            <tr class="{% if not art.is_active %}opacity-50{% endif %}">
                                 <td class="ps-4">
                                     <span class="badge bg-secondary-subtle text-secondary font-monospace">{{ art.kb_code }}</span>
                                 </td>
                                 <td>
-                                    <div class="fw-semibold text-dark">{{ art.title }}</div>
+                                    <div class="fw-semibold text-body">{{ art.title }}</div>
                                     <div class="text-muted small text-truncate" style="max-width: 280px;">
                                         <i class="bi bi-tags me-1"></i>{{ art.keywords }}
                                     </div>
@@ -150,10 +208,10 @@
                                     </div>
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge bg-light text-dark border">{{ art.views_count }}</span>
+                                    <span class="badge glass-badge border text-body">{{ art.views_count }}</span>
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge bg-light text-success border">
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
                                         <i class="bi bi-hand-thumbs-up me-1"></i>{{ art.helpful_count }}
                                     </span>
                                 </td>
@@ -165,29 +223,50 @@
                                     {% endif %}
                                 </td>
                                 <td class="text-end pe-4">
-                                    <div class="btn-group btn-group-sm">
+                                    <script type="application/json" id="kb-steps-{{ art.id }}">{{ art.steps_list|tojson }}</script>
+                                    <div class="kb-actions-cluster">
                                         <!-- View Steps Button -->
-                                        <button type="button" class="btn btn-outline-info" title="View Resolution Steps"
-                                                onclick="viewStepsModal('{{ art.kb_code|e }}', '{{ art.title|e }}', {{ art.steps_list|tojson|e }})">
+                                        <button type="button"
+                                                class="btn kb-action-btn kb-action-view js-kb-view-btn"
+                                                title="View Resolution Steps"
+                                                data-id="{{ art.id }}"
+                                                data-code="{{ art.kb_code }}"
+                                                data-title="{{ art.title }}">
                                             <i class="bi bi-list-ol"></i>
                                         </button>
+
                                         <!-- Edit Button -->
-                                        <button type="button" class="btn btn-outline-secondary" title="Edit Article"
-                                                onclick="editArticleModal({{ art.id }}, '{{ art.kb_code|e }}', '{{ art.title|e }}', '{{ art.category|e }}', '{{ art.keywords|e }}', '{{ art.symptoms|e }}', {{ art.steps_list|tojson|e }})">
-                                            <i class="bi bi-pencil"></i>
+                                        <button type="button"
+                                                class="btn kb-action-btn kb-action-edit js-kb-edit-btn"
+                                                title="Edit Article"
+                                                data-id="{{ art.id }}"
+                                                data-code="{{ art.kb_code }}"
+                                                data-title="{{ art.title }}"
+                                                data-category="{{ art.category }}"
+                                                data-keywords="{{ art.keywords or '' }}"
+                                                data-symptoms="{{ art.symptoms or '' }}"
+                                                data-edit-url="{{ url_for('admin.edit_knowledge_article', article_id=art.id) }}">
+                                            <i class="bi bi-pencil-square"></i>
                                         </button>
+
                                         <!-- Toggle Status Form -->
-                                        <form method="POST" action="{{ url_for('admin.toggle_knowledge_article', article_id=art.id) }}" class="d-inline">
+                                        <form method="POST" action="{{ url_for('admin.toggle_knowledge_article', article_id=art.id) }}" class="d-inline m-0">
                                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                            <button type="submit" class="btn btn-outline-warning" title="Toggle Active/Inactive">
-                                                <i class="bi {% if art.is_active %}bi-toggle-on text-success{% else %}bi-toggle-off text-muted{% endif %}"></i>
+                                            <button type="submit"
+                                                    class="btn kb-action-btn kb-action-toggle"
+                                                    title="{% if art.is_active %}Deactivate Article{% else %}Activate Article{% endif %}">
+                                                <i class="bi {% if art.is_active %}bi-toggle-on text-success{% else %}bi-toggle-off{% endif %}"></i>
                                             </button>
                                         </form>
+
                                         <!-- Delete Form -->
-                                        <form method="POST" action="{{ url_for('admin.delete_knowledge_article', article_id=art.id) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete article {{ art.kb_code }}?');">
+                                        <form method="POST"
+                                              action="{{ url_for('admin.delete_knowledge_article', article_id=art.id) }}"
+                                              class="d-inline m-0 js-kb-delete-form"
+                                              data-code="{{ art.kb_code }}">
                                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                            <button type="submit" class="btn btn-outline-danger" title="Delete Article">
-                                                <i class="bi bi-trash"></i>
+                                            <button type="submit" class="btn kb-action-btn kb-action-delete" title="Delete Article">
+                                                <i class="bi bi-trash3"></i>
                                             </button>
                                         </form>
                                     </div>
@@ -200,7 +279,7 @@
         {% else %}
             <div class="text-center py-5 text-muted">
                 <i class="bi bi-journal-x fs-1 text-secondary mb-2 d-block"></i>
-                <h5 class="fw-bold text-dark">No Knowledge Base Articles Found</h5>
+                <h5 class="fw-bold text-body">No Knowledge Base Articles Found</h5>
                 <p class="small mb-3">No articles match your current search or category filter.</p>
                 <a href="{{ url_for('admin.knowledge_base') }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
                     Reset Filter
@@ -213,10 +292,10 @@
 <!-- ========================================== -->
 <!-- MODAL: View Resolution Steps               -->
 <!-- ========================================== -->
-<div class="modal fade" id="viewStepsModal" tabindex="-1" aria-labelledby="viewStepsModalLabel" aria-hidden="true">
+<div class="modal fade" id="viewStepsModal" tabindex="-1" aria-labelledby="viewStepsTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content rounded-4 border-0 shadow">
-            <div class="modal-header border-bottom bg-light">
+            <div class="modal-header border-bottom bg-transparent">
                 <div>
                     <span id="viewStepsCode" class="badge bg-secondary-subtle text-secondary font-monospace me-2"></span>
                     <h5 class="modal-title fw-bold d-inline" id="viewStepsTitle">Approved Resolution Steps</h5>
@@ -227,7 +306,7 @@
                 <h6 class="fw-semibold text-muted text-uppercase small mb-3">Troubleshooting Sequence Delivered by AI Chatbot:</h6>
                 <ol id="viewStepsList" class="list-group list-group-numbered mb-0"></ol>
             </div>
-            <div class="modal-footer border-top bg-light">
+            <div class="modal-footer border-top bg-transparent">
                 <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
@@ -240,9 +319,9 @@
 <div class="modal fade" id="newArticleModal" tabindex="-1" aria-labelledby="newArticleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content rounded-4 border-0 shadow">
-            <form method="POST" action="{{ url_for('admin.create_knowledge_article') }}">
+            <form method="POST" action="{{ url_for('admin.create_knowledge_article') }}" id="newArticleForm">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <div class="modal-header border-bottom bg-light">
+                <div class="modal-header border-bottom bg-transparent">
                     <h5 class="modal-title fw-bold" id="newArticleModalLabel">
                         <i class="bi bi-journal-plus text-primary me-2"></i>Add Troubleshooting Knowledge Article
                     </h5>
@@ -251,12 +330,12 @@
                 <div class="modal-body p-4">
                     <div class="row g-3">
                         <div class="col-md-8">
-                            <label class="form-label fw-semibold small">Article Title <span class="text-danger">*</span></label>
-                            <input type="text" name="title" class="form-control" placeholder="e.g. Cisco AnyConnect VPN Connection Error" required>
+                            <label for="newTitle" class="form-label fw-semibold small">Article Title <span class="text-danger">*</span></label>
+                            <input type="text" id="newTitle" name="title" class="form-control" maxlength="200" placeholder="e.g. Cisco AnyConnect VPN Connection Error" required>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold small">Category <span class="text-danger">*</span></label>
-                            <input type="text" name="category" class="form-control" placeholder="e.g. Network, Hardware, Security" required list="categorySuggestions">
+                            <label for="newCategory" class="form-label fw-semibold small">Category <span class="text-danger">*</span></label>
+                            <input type="text" id="newCategory" name="category" class="form-control" maxlength="100" placeholder="e.g. Network, Hardware, Security" required list="categorySuggestions">
                             <datalist id="categorySuggestions">
                                 {% for cat in categories %}
                                     <option value="{{ cat }}"></option>
@@ -264,27 +343,29 @@
                             </datalist>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold small">KB Code <span class="text-muted">(Optional)</span></label>
-                            <input type="text" name="kb_code" class="form-control" placeholder="e.g. KB-NET-015 (Auto-generated if blank)">
+                            <label for="newKbCode" class="form-label fw-semibold small">KB Code <span class="text-muted">(Optional)</span></label>
+                            <input type="text" id="newKbCode" name="kb_code" class="form-control" maxlength="40" placeholder="e.g. KB-NET-015 (Auto if blank)">
                         </div>
                         <div class="col-md-8">
-                            <label class="form-label fw-semibold small">Keywords <span class="text-muted">(Comma separated)</span></label>
-                            <input type="text" name="keywords" class="form-control" placeholder="e.g. vpn, tunnel, ssl, timeout, authentication">
+                            <label for="newKeywords" class="form-label fw-semibold small">Keywords <span class="text-muted">(Comma separated)</span></label>
+                            <input type="text" id="newKeywords" name="keywords" class="form-control" maxlength="500" placeholder="e.g. vpn, tunnel, ssl, timeout, authentication">
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold small">Symptoms & Problem Description</label>
-                            <input type="text" name="symptoms" class="form-control" placeholder="e.g. User cannot establish secure tunnel when working remotely.">
+                            <label for="newSymptoms" class="form-label fw-semibold small">Symptoms &amp; Problem Description</label>
+                            <input type="text" id="newSymptoms" name="symptoms" class="form-control" maxlength="500" placeholder="e.g. User cannot establish secure tunnel when working remotely.">
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold small">Approved Resolution Steps <span class="text-danger">*</span> <span class="text-muted">(One step per line)</span></label>
-                            <textarea name="resolution_steps" class="form-control font-monospace small" rows="5" placeholder="1. Verify local internet connection.&#10;2. Clear cached credentials in Credential Manager.&#10;3. Restart the AnyConnect Agent service." required></textarea>
+                            <label for="newSteps" class="form-label fw-semibold small">Approved Resolution Steps <span class="text-danger">*</span> <span class="text-muted">(One step per line)</span></label>
+                            <textarea id="newSteps" name="resolution_steps" class="form-control font-monospace small" rows="5" placeholder="Verify local internet connection.&#10;Clear cached credentials in Credential Manager.&#10;Restart the AnyConnect Agent service." required></textarea>
                             <div class="form-text small">Each line will be rendered as a discrete resolution step for the RAG AI engine.</div>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer border-top bg-light">
+                <div class="modal-footer border-top bg-transparent">
                     <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">Save & Re-Index</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-check2-circle me-1"></i> Save &amp; Re-Index
+                    </button>
                 </div>
             </form>
         </div>
@@ -299,7 +380,7 @@
         <div class="modal-content rounded-4 border-0 shadow">
             <form id="editArticleForm" method="POST" action="">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <div class="modal-header border-bottom bg-light">
+                <div class="modal-header border-bottom bg-transparent">
                     <h5 class="modal-title fw-bold" id="editArticleModalLabel">
                         <i class="bi bi-pencil-square text-primary me-2"></i>Edit Knowledge Article
                     </h5>
@@ -308,30 +389,32 @@
                 <div class="modal-body p-4">
                     <div class="row g-3">
                         <div class="col-md-8">
-                            <label class="form-label fw-semibold small">Article Title <span class="text-danger">*</span></label>
-                            <input type="text" id="editTitle" name="title" class="form-control" required>
+                            <label for="editTitle" class="form-label fw-semibold small">Article Title <span class="text-danger">*</span></label>
+                            <input type="text" id="editTitle" name="title" class="form-control" maxlength="200" required>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold small">Category <span class="text-danger">*</span></label>
-                            <input type="text" id="editCategory" name="category" class="form-control" required>
+                            <label for="editCategory" class="form-label fw-semibold small">Category <span class="text-danger">*</span></label>
+                            <input type="text" id="editCategory" name="category" class="form-control" maxlength="100" required>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold small">Keywords</label>
-                            <input type="text" id="editKeywords" name="keywords" class="form-control">
+                            <label for="editKeywords" class="form-label fw-semibold small">Keywords</label>
+                            <input type="text" id="editKeywords" name="keywords" class="form-control" maxlength="500">
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold small">Symptoms & Problem Description</label>
-                            <input type="text" id="editSymptoms" name="symptoms" class="form-control">
+                            <label for="editSymptoms" class="form-label fw-semibold small">Symptoms &amp; Problem Description</label>
+                            <input type="text" id="editSymptoms" name="symptoms" class="form-control" maxlength="500">
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold small">Approved Resolution Steps <span class="text-danger">*</span> <span class="text-muted">(One step per line)</span></label>
+                            <label for="editSteps" class="form-label fw-semibold small">Approved Resolution Steps <span class="text-danger">*</span> <span class="text-muted">(One step per line)</span></label>
                             <textarea id="editSteps" name="resolution_steps" class="form-control font-monospace small" rows="5" required></textarea>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer border-top bg-light">
+                <div class="modal-footer border-top bg-transparent">
                     <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">Save Changes</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-save me-1"></i> Save Changes
+                    </button>
                 </div>
             </form>
         </div>
@@ -339,40 +422,81 @@
 </div>
 
 <script>
-function viewStepsModal(code, title, steps) {
-    document.getElementById("viewStepsCode").textContent = code;
-    document.getElementById("viewStepsTitle").textContent = title;
-    const listEl = document.getElementById("viewStepsList");
-    listEl.innerHTML = "";
-    if (Array.isArray(steps) && steps.length > 0) {
-        steps.forEach(step => {
-            const li = document.createElement("li");
-            li.className = "list-group-item d-flex justify-content-between align-items-start border-0 border-bottom py-2";
-            li.textContent = step;
-            listEl.appendChild(li);
-        });
-    } else {
-        const li = document.createElement("li");
-        li.className = "list-group-item text-muted";
-        li.textContent = "No resolution steps defined.";
-        listEl.appendChild(li);
+document.addEventListener("DOMContentLoaded", () => {
+    function parseStepsById(articleId) {
+        const scriptEl = document.getElementById("kb-steps-" + articleId);
+        if (!scriptEl) return [];
+        try {
+            const parsed = JSON.parse(scriptEl.textContent || "[]");
+            return Array.isArray(parsed) ? parsed : [String(parsed)];
+        } catch (err) {
+            return [];
+        }
     }
-    new bootstrap.Modal(document.getElementById("viewStepsModal")).show();
-}
 
-function editArticleModal(id, code, title, category, keywords, symptoms, steps) {
-    document.getElementById("editArticleForm").action = "/admin/knowledge-base/" + id + "/edit";
-    document.getElementById("editTitle").value = title || "";
-    document.getElementById("editCategory").value = category || "";
-    document.getElementById("editKeywords").value = keywords || "";
-    document.getElementById("editSymptoms").value = symptoms || "";
-    
-    if (Array.isArray(steps)) {
-        document.getElementById("editSteps").value = steps.join("\n");
-    } else {
-        document.getElementById("editSteps").value = steps || "";
-    }
-    new bootstrap.Modal(document.getElementById("editArticleModal")).show();
-}
+    // View Steps Modal Handler
+    document.querySelectorAll(".js-kb-view-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const id = btn.dataset.id;
+            const code = btn.dataset.code || "";
+            const title = btn.dataset.title || "Approved Resolution Steps";
+            const steps = parseStepsById(id);
+
+            document.getElementById("viewStepsCode").textContent = code;
+            document.getElementById("viewStepsTitle").textContent = title;
+            const listEl = document.getElementById("viewStepsList");
+            listEl.innerHTML = "";
+
+            if (steps.length > 0) {
+                steps.forEach(step => {
+                    const li = document.createElement("li");
+                    li.className = "list-group-item d-flex justify-content-between align-items-start border-0 border-bottom py-2";
+                    li.textContent = step;
+                    listEl.appendChild(li);
+                });
+            } else {
+                const li = document.createElement("li");
+                li.className = "list-group-item text-muted";
+                li.textContent = "No resolution steps defined.";
+                listEl.appendChild(li);
+            }
+
+            const modalEl = document.getElementById("viewStepsModal");
+            if (modalEl && typeof bootstrap !== "undefined") {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+        });
+    });
+
+    // Edit Article Modal Handler
+    document.querySelectorAll(".js-kb-edit-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const id = btn.dataset.id;
+            const steps = parseStepsById(id);
+
+            document.getElementById("editArticleForm").action = btn.dataset.editUrl || ("/admin/knowledge-base/" + id + "/edit");
+            document.getElementById("editTitle").value = btn.dataset.title || "";
+            document.getElementById("editCategory").value = btn.dataset.category || "";
+            document.getElementById("editKeywords").value = btn.dataset.keywords || "";
+            document.getElementById("editSymptoms").value = btn.dataset.symptoms || "";
+            document.getElementById("editSteps").value = steps.join("\n");
+
+            const modalEl = document.getElementById("editArticleModal");
+            if (modalEl && typeof bootstrap !== "undefined") {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+        });
+    });
+
+    // Delete Confirmation Handler
+    document.querySelectorAll(".js-kb-delete-form").forEach(form => {
+        form.addEventListener("submit", (e) => {
+            const code = form.dataset.code || "this article";
+            if (!confirm(`Are you sure you want to delete article ${code}?`)) {
+                e.preventDefault();
+            }
+        });
+    });
+});
 </script>
 {% endblock %}

@@ -1,6 +1,6 @@
-# AI-Powered Enterprise Help Desk using Machine Learning
+# Resolvix — AI-Powered Enterprise Help Desk
 
-> An intelligent, full-stack enterprise help desk platform governed by a **Hybrid AI Architecture** combining **Google Gemini Generative AI**, **Retrieval-Augmented Generation (RAG)**, **Natural Language Processing (NLP)**, and **Supervised Machine Learning (Word + Char TF-IDF LinearSVC)** to understand employee complaints, deliver instant self-service troubleshooting, intelligently classify support queues, predict ticket priority, dynamically balance technician workloads, and provide executive analytics with multi-period reporting.
+> **Resolvix** is an intelligent, full-stack enterprise IT service management (ITSM) platform (configured with demo company **Phoenix Softech**) governed by a **Hybrid AI Architecture** combining **Google Gemini Generative AI**, **Retrieval-Augmented Generation (RAG)**, **Natural Language Processing (NLP)**, and **Supervised Machine Learning (Word + Char TF-IDF LinearSVC)** to understand employee complaints, deliver instant self-service troubleshooting, intelligently classify support queues, predict ticket priority, dynamically balance technician workloads, and provide executive analytics with multi-period reporting.
 
 [![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.13-blue.svg)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.1.3-green.svg)](https://flask.palletsprojects.com/)
@@ -8,47 +8,40 @@
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.9+-yellow.svg)](https://scikit-learn.org/)
 [![Google Gemini](https://img.shields.io/badge/Generative%20AI-Google%20Gemini-red.svg)](https://ai.google.dev/)
 [![Status](https://img.shields.io/badge/Project%20Status-All%20Phases%20Completed%20(100%25)-brightgreen.svg)]()
-[![Tests](https://img.shields.io/badge/Unit%20%26%20Integration%20Tests-31%20Passing%20(100%25)-success.svg)]()
+[![Tests](https://img.shields.io/badge/Unit%20%26%20Integration%20Tests-Passing-success.svg)]()
 [![License](https://img.shields.io/badge/Academic%20Project-MCA%20Mini%20Project-informational.svg)]()
 
 ---
 
-## 🚀 What's New in the Latest Code Update (v2.1)
+## 🚀 What's New in the Latest Update (v2.2)
 
-The latest update introduces the **Executive Analytics & Reporting Engine**, **Chat Complaint Resolution Tracking**, **Enterprise Glassmorphism UI Polish**, and **Comprehensive Academic Documentation & Presentation Decks**:
+1. **Resolvix Rebrand & Demo Tenant Clarity**:
+   - Unified application branding under **Resolvix** across all portals, auth screens, PDF/CSV exports, and the AI assistant, with **Phoenix Softech** clearly configured as the evaluation demo company.
 
-1. **Admin Reports & Analytics Hub (`routes/reports.py` & `templates/admin/reports.html`)**:
-   - **Multi-Period Date Range Filtering**: Support for `today`, `weekly`, `monthly`, `yearly`, and `custom` date ranges (with interactive start/end date selectors).
-   - **Employee Complaint Resolution Analytics**: Real-time tracking of total chatbot conversations, self-service resolution counts, resolution rate (%), ticket escalation counts, escalation rate (%), and active sessions.
-   - **Mean Time to Resolution (MTTR)**: Automatic calculation and display of enterprise MTTR in hours and formatted days/hours/minutes.
-   - **Interactive Chart.js Visualizations**: Daily resolution trends, ticket distribution by queue, and priority breakdowns.
-   - **Live AJAX Chat Transcript Modal (`/admin/reports/chat-session/<id>`)**: Instant, in-page inspection of full conversational transcripts between employees and the AI chatbot without leaving the reporting view.
-   - **Enterprise CSV Exports**: One-click data export endpoints for both chat complaints (`/admin/reports/export/chats`) and tickets (`/admin/reports/export/tickets`).
-   - **Print-Optimized Stylesheet**: Tailored CSS for clean physical report printing and boardroom executive PDF export.
-   - **Dashboard Quick-Launch Menu**: Preset report generator shortcuts integrated into the main Administrator Dashboard.
+2. **Dual-Theme Glassmorphism & Modern Responsive Architecture (`static/css/polish.css`, `static/css/responsive.css`, `static/css/glassmorphism.css`)**:
+   - Full **Dark Mode & Light Mode** glassmorphic UI with instant theme persistence (`localStorage`) and OS preference detection.
+   - Modern CSS layout primitives: **Auto-Fit Grid** (zero media queries), **Fluid Typography (`clamp()`)**, **Locked Aspect Ratios**, **Flex Wrap**, **Container Queries**, and **Smart Widths (`ch` / `min()`)**.
 
-2. **Chatbot Resolution Tracking & DB Migrations (`routes/chatbot.py`, `database/schema.sql`)**:
-   - Enhanced `chat_sessions` schema with `resolution_status` (`RESOLVED`, `ESCALATED`), `resolved_at`, and foreign key `ticket_id`.
-   - Automatic status updates when an employee clicks *"Yes, Problem Solved"* (`/chatbot/resolve`) or confirms escalation to a technician (`/chatbot/confirm-ticket`).
-   - Migration script (`database/apply_reports_migration.py`) and historical session backfilling.
+3. **Creative Neural Loading Screen & Interactive Dashboards (`templates/base.html`, `templates/landing.html`, `static/js/ui.js`, `static/js/sound_fx.js`)**:
+   - Dual-theme **Resolvix Neural Preloader** (`#resolvixLoader`) with orbital rings and slim top navigation progress bar (`#resolvixNavProgress`).
+   - Interactive **AI Decision Pipeline** explorer on the landing page, `IntersectionObserver` scroll-reveal animations, animated KPI count-up counters, live quick-search filters on employee/technician dashboards, and toggleable Web Audio UI sound effects.
 
-3. **Enterprise Glassmorphism UI & Micro-Interactions (`static/css/polish.css`, `static/js/ui.js`)**:
-   - Modernized design system featuring frosted glass surfaces, corporate gradients, and WCAG AAA color contrast.
-   - Dynamic active navigation indicators, button press elevation animations, and a global toast notification framework (`showEnterpriseToast`).
+4. **Smart Chatbot Complaint Gating (`services/gemini_service.py`, `routes/chatbot.py`)**:
+   - Casual messages (`hi`, `hello`, `thank you`, `how are u`, `what's your name`, `ok`, `bye`, or bare `create a ticket` commands) are blocked from creating support tickets.
+   - Only genuine IT, hardware, software, network, or workplace complaints can be summarized and escalated to tickets.
 
-4. **MCA Comprehensive Technical Documentation & Presentations**:
-   - Comprehensive technical report (`docs/PROJECT_FINAL_DOCUMENTATION.md` - 14 chapters, SRS, architecture, schema data dictionary, testing, and viva defense guide).
-   - Project review decks: `Review_2_Presentation.pptx` & `Review_3_Presentation.pptx`.
-   - High-resolution architecture diagrams and UI screenshots under `reports/screenshots/`.
+5. **Profile Management, Approval Workflow & Security Hardening (`routes/profile.py`, `utils/security.py`)**:
+   - Users can upload profile avatars and view/update their profile details (employee updates require Admin approval; Admin updates apply immediately).
+   - Hardened with CSRF protection, route rate limiting, Scrypt password hashing, CSP/OWASP security headers, and IDOR access guards.
 
-5. **Automated Testing Suite Expansion**:
-   - Added `tests/test_reports_analytics.py`, bringing the automated test suite to **31 tests with 100% pass rate** across all modules.
+6. **Admin Reports, PDF Export & Live Chat Transcripts (`routes/reports.py`, `services/pdf_report_service.py`, `templates/admin/reports.html`)**:
+   - Horizontal multi-period date filter toolbar (`all`, `weekly`, `monthly`, `yearly`, `custom`), MTTR metrics, Chart.js visualizations, CSV exports, executive PDF report generation, and live AJAX chat transcript inspection modal.
 
 ---
 
 ## 📌 Project Overview
 
-The **AI-Powered Enterprise Help Desk** is an intelligent web-based support platform designed for enterprise organizations where employees use computers, laptops, software, networks, and internal systems.
+**Resolvix** is an intelligent web-based enterprise help desk platform designed for organizations (demonstrated with **Phoenix Softech**) where employees use computers, laptops, software, networks, and internal systems.
 
 Rather than submitting rigid forms or manually calling IT support desks, employees report technical issues through an **AI Chatbot**. 
 
@@ -354,15 +347,17 @@ AI_Enterprise_HelpDesk/
 │   ├── admin.py                             # Admin dashboard, user management, approvals
 │   ├── chatbot.py                           # AI chatbot dialogue & escalation handler
 │   ├── tickets.py                           # Ticket details, comments, and audit log
-│   ├── reports.py                           # Multi-period analytics, MTTR, CSV exports
+│   ├── reports.py                           # Multi-period analytics, MTTR, PDF & CSV exports
+│   ├── profile.py                           # Profile view, avatar upload, update requests
 │   └── notifications.py                     # In-app notification center
 │
 ├── services/
-│   ├── gemini_service.py                    # Google Gemini Generative AI client & fallback
+│   ├── gemini_service.py                    # Google Gemini AI client, fallback & complaint gating
 │   ├── rag_service.py                       # Knowledge base search & context retriever
 │   ├── ml_service.py                        # ML inference engine (Queue & Priority prediction)
 │   ├── ticket_service.py                    # Ticket CRUD operations & state validation
 │   ├── assignment_service.py                # Workload-aware technician routing algorithm
+│   ├── pdf_report_service.py                # Executive PDF report generator (ReportLab)
 │   ├── notification_service.py              # In-app and system alert dispatch
 │   └── email_service.py                     # SMTP notification dispatcher
 │
@@ -409,13 +404,16 @@ AI_Enterprise_HelpDesk/
 ├── static/
 │   ├── css/
 │   │   ├── style.css                        # Global enterprise stylesheet
-│   │   ├── polish.css                       # Glassmorphism UI tokens & animations
+│   │   ├── polish.css                       # Glassmorphism UI tokens, loader & animations
+│   │   ├── glassmorphism.css                # Dual-theme frosted glass components
+│   │   ├── backgrounds.css                  # Portal background layers
 │   │   ├── chatbot.css                      # Chatbot widget & message bubbles
 │   │   ├── dashboard.css                    # Dashboard metric cards & layout
-│   │   └── responsive.css                   # Responsive mobile/tablet adjustments
+│   │   └── responsive.css                   # Auto-fit grids, fluid type & container queries
 │   ├── js/
 │   │   ├── main.js                          # Core interactive scripts & CSRF handlers
-│   │   ├── ui.js                            # UI micro-interactions & toast alerts
+│   │   ├── ui.js                            # Micro-interactions, theme toggle, count-ups & filters
+│   │   ├── sound_fx.js                      # Web Audio UI sound effects controller
 │   │   └── tickets.js                       # Ticket filter & confirmation logic
 │   └── images/                              # UI banners, avatars, and hero graphics
 │
@@ -541,15 +539,16 @@ Open your browser and navigate to `http://127.0.0.1:5000`.
 
 ---
 
-## 🔑 Authentication & Verified Demo Credentials
+## 🔑 Authentication & Verified Demo Credentials (Demo Company: Phoenix Softech)
 
 For academic demonstrations, defense reviews, and evaluation:
 
 | Role | Email Address | Password | Privileges |
 |---|---|---|---|
-| **Administrator** | `admin@aihelpdesk.local` | `Admin@12345` | Global oversight, analytics reports, CSV exports, employee approvals |
+| **Manager (Admin)** | `admin@aihelpdesk.local` | `Admin@12345` | Global oversight, analytics & PDF/CSV reports, profile & user approvals |
 | **Employee** | `employee1@example.com` | `Employee@12345` | AI Chatbot access, issue escalation, ticket confirmation, resolution verification |
-| **Technician** | `technician1@sample.com` | `technician@123` | Ticket assignment workbench, status updates, work notes, issue resolution |
+| **Internal Technician** | `technician1@sample.com` | `Technician@12345` | Ticket assignment workbench, status updates, work notes, issue resolution |
+| **Third-Party Technician** | `thirdparty.alex@hardwarevendor.com` | `Technician@12345` | External vendor ticket workbench, status updates, resolution notes |
 
 ---
 

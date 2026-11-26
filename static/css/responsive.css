@@ -1,12 +1,284 @@
 /* ============================================================
-   PHOENIX SOFTECH - RESPONSIVE & ADAPTIVE STYLES
-   Mobile Viewports (320px - 768px) | Tablet (768px - 1024px)
-   Table-to-Card Transformation | Reduced Motion Accessibility
+   PHOENIX SOFTECH — MODERN GLASSMORPHISM RESPONSIVE ARCHITECTURE
+   1. Auto-Fit Grid (zero media queries)
+   2. Fluid Type (clamp() fluid on every screen)
+   3. Aspect Ratio (locked proportions)
+   4. Flex Wrap (wraps automatically)
+   5. Container Queries (component-level control)
+   6. Smart Widths (min() & ch readable widths)
    ============================================================ */
 
-/* Mobile Card Layout for Support Tickets */
+/* ============================================================
+   1. AUTO-FIT GRID — ZERO MEDIA QUERIES
+   Automatically adapts column count to available width
+   ============================================================ */
+.glass-auto-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: clamp(0.85rem, 1.5vw, 1.35rem);
+    align-items: stretch;
+}
+
+.glass-auto-grid-sm {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+    gap: clamp(0.7rem, 1.2vw, 1.15rem);
+    align-items: stretch;
+}
+
+.glass-auto-grid-md {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: clamp(0.9rem, 1.6vw, 1.4rem);
+    align-items: stretch;
+}
+
+.glass-auto-grid-lg {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: clamp(1rem, 1.8vw, 1.5rem);
+    align-items: stretch;
+}
+
+.glass-auto-grid-split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: clamp(1rem, 2vw, 1.75rem);
+    align-items: stretch;
+}
+
+/* ============================================================
+   2. FLUID TYPE — FLUID ON EVERY SCREEN (clamp)
+   Smooth continuous scaling from 320px mobile to 4K monitors
+   ============================================================ */
+body {
+    font-size: clamp(0.9rem, 0.2vw + 0.85rem, 1rem);
+}
+
+h1, .display-4, .hero-title {
+    font-size: clamp(1.75rem, 2.8vw + 0.85rem, 3.05rem) !important;
+    line-height: 1.16;
+}
+
+h2, .display-6 {
+    font-size: clamp(1.32rem, 1.5vw + 0.78rem, 2.05rem) !important;
+    line-height: 1.24;
+}
+
+h3 {
+    font-size: clamp(1.18rem, 1vw + 0.78rem, 1.62rem) !important;
+}
+
+h4 {
+    font-size: clamp(1.05rem, 0.7vw + 0.82rem, 1.32rem) !important;
+}
+
+h5 {
+    font-size: clamp(0.96rem, 0.45vw + 0.82rem, 1.16rem) !important;
+}
+
+.metric-value,
+.emp-metric-value,
+.stat-card .fs-2,
+.stat-card .display-5 {
+    font-size: clamp(1.5rem, 1.7vw + 0.9rem, 2.35rem) !important;
+    line-height: 1.1;
+}
+
+.hero-lead,
+.lead {
+    font-size: clamp(0.95rem, 0.45vw + 0.84rem, 1.15rem) !important;
+}
+
+.metric-label {
+    font-size: clamp(0.7rem, 0.2vw + 0.65rem, 0.78rem);
+}
+
+/* ============================================================
+   3. ASPECT RATIO — LOCKED PROPORTIONS
+   Prevents squishing/stretching on icons, avatars, and charts
+   ============================================================ */
+.stat-icon,
+.quick-action-icon,
+.brand-badge,
+.avatar-initials,
+.step-circle,
+.brand-logo-icon,
+.pipeline-step-num,
+.glass-aspect-square {
+    aspect-ratio: 1 / 1;
+}
+
+.glass-aspect-chart {
+    aspect-ratio: 16 / 10;
+    min-height: 210px;
+    max-height: 330px;
+    width: 100%;
+    position: relative;
+}
+
+.glass-aspect-16x9,
+.glass-aspect-video {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+}
+
+.glass-aspect-4x3 {
+    aspect-ratio: 4 / 3;
+    width: 100%;
+}
+
+/* ============================================================
+   4. FLEX WRAP — WRAPS AUTOMATICALLY
+   Zero clipping or horizontal overflow in toolbars & chips
+   ============================================================ */
+.glass-flex-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: clamp(0.45rem, 1vw, 0.85rem);
+}
+
+.glass-flex-between {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: clamp(0.65rem, 1.2vw, 1rem);
+}
+
+.card-header,
+.modal-footer,
+.quick-actions-row,
+.page-header-glass > .d-flex,
+#dateFilterForm .btn-group {
+    flex-wrap: wrap !important;
+    gap: 0.5rem;
+}
+
+/* ============================================================
+   5. CONTAINER QUERIES — COMPONENT-LEVEL CONTROL
+   Components adapt based on their own box width, not viewport
+   ============================================================ */
+.stat-card,
+.quick-action-card,
+.emp-metric-card,
+.ml-metric-card {
+    container-type: inline-size;
+    container-name: statcard;
+}
+
+@container statcard (max-width: 245px) {
+    .d-flex.justify-content-between {
+        flex-direction: column-reverse;
+        align-items: flex-start !important;
+        gap: 0.75rem;
+    }
+    .stat-icon {
+        width: 42px !important;
+        height: 42px !important;
+        font-size: 1.2rem !important;
+    }
+}
+
+.card-enterprise,
+.chart-container-card,
+.page-header-glass,
+.mobile-ticket-card,
+.mobile-emp-card {
+    container-type: inline-size;
+    container-name: glasscard;
+}
+
+@container glasscard (max-width: 440px) {
+    .card-header,
+    .glass-flex-between {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 0.65rem;
+    }
+    .glass-aspect-chart {
+        aspect-ratio: 4 / 3;
+        min-height: 190px;
+    }
+}
+
+.chat-card,
+.chat-glass-card {
+    container-type: inline-size;
+    container-name: chatbox;
+}
+
+@container chatbox (max-width: 540px) {
+    .message-row {
+        max-width: 94% !important;
+    }
+    .message-bubble {
+        padding: 0.85rem 1rem !important;
+        font-size: 0.9rem !important;
+    }
+    .chat-messages-glass {
+        padding: 0.85rem !important;
+    }
+}
+
+.auth-glass-card {
+    container-type: inline-size;
+    container-name: authcard;
+}
+
+@container authcard (max-width: 660px) {
+    .auth-left-panel {
+        border-right: none !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.25) !important;
+        padding: 1.75rem 1.35rem !important;
+    }
+}
+
+/* ============================================================
+   6. SMART WIDTHS — PERFECT READABLE WIDTH
+   Comfortable 55-70ch prose measure & viewport-aware max widths
+   ============================================================ */
+.container,
+.container-enterprise {
+    width: min(94vw, 1360px);
+    margin-inline: auto;
+}
+
+.smart-width-prose,
+.hero-lead,
+.ticket-description-body,
+.ai-solution-preview,
+.kb-article-body,
+.feature-desc,
+.card-enterprise > p {
+    max-width: 68ch;
+}
+
+.smart-width-form {
+    width: min(100%, 740px);
+    margin-inline: auto;
+}
+
+.smart-width-auth {
+    width: min(100%, 960px);
+    margin-inline: auto;
+}
+
+.smart-width-auth-sm {
+    width: min(100%, 480px);
+    margin-inline: auto;
+}
+
+.smart-width-narrow {
+    width: min(100%, 56ch);
+}
+
+/* ============================================================
+   7. MOBILE TABLE-TO-CARD & STEPPER ADAPTATIONS
+   (Glassmorphism translucent card styling preserved)
+   ============================================================ */
 @media (max-width: 767.98px) {
-    /* Hide desktop table header on small mobile screens */
     .table-responsive-cards thead {
         display: none;
     }
@@ -19,12 +291,14 @@
     }
 
     .table-responsive-cards tr {
-        background: #ffffff;
-        border: 1px solid var(--surface-border);
+        background: var(--glass-card);
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--glass-border);
         border-radius: var(--radius-lg);
         padding: 1.15rem;
         margin-bottom: 1rem;
-        box-shadow: var(--shadow-subtle);
+        box-shadow: var(--shadow-soft-sm);
     }
 
     .table-responsive-cards td {
@@ -83,25 +357,8 @@
         min-height: 480px;
     }
 
-    .message-row {
-        max-width: 95%;
-    }
-
-    /* Mobile Typography Scaling */
-    h1.display-4 {
-        font-size: 2rem !important;
-    }
-
-    h2 {
-        font-size: 1.45rem !important;
-    }
-
     .stat-card {
         padding: 1rem;
-    }
-
-    .metric-value {
-        font-size: 1.65rem;
     }
 }
 
@@ -109,10 +366,6 @@
 @media (min-width: 768px) and (max-width: 991.98px) {
     .chat-card {
         height: 580px;
-    }
-
-    .message-row {
-        max-width: 90%;
     }
 }
 

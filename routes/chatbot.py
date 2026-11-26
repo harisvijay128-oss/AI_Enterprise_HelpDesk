@@ -8,8 +8,15 @@ from flask import Blueprint, render_template, request, session, jsonify, redirec
 from database.database import get_db
 from utils.decorators import role_required
 from utils.helpers import generate_session_token
+from utils.security import sanitize_text, check_rate_limit
 from services.rag_service import search_knowledge_base
-from services.gemini_service import generate_troubleshooting_response, summarize_complaint
+from services.gemini_service import (
+    generate_troubleshooting_response,
+    summarize_complaint,
+    has_genuine_complaint,
+    is_genuine_complaint,
+    is_ticket_creation_request,
+)
 from services.ml_service import predict_ticket
 from services.ticket_service import create_ticket
 
@@ -93,14 +100,21 @@ def index():
 @role_required("EMPLOYEE")
 def send_message():
     """Process an employee complaint message via RAG and Gemini AI."""
+    user_id = session["user_id"]
+    allowed, wait_sec = check_rate_limit("chatbot_msg", str(user_id), max_requests=30, window_seconds=60)
+    if not allowed:
+        return jsonify({"success": False, "error": f"Rate limit reached. Please wait {wait_sec}s."}), 429
+
     data = request.get_json(silent=True) or request.form
-    user_text = (data.get("message") or "").strip()
-    session_id = data.get("session_id")
+    user_text = sanitize_text(data.get("message") or "", max_length=2000)
+    try:
+        session_id = int(data.get("session_id"))
+    except (TypeError, ValueError):
+        return jsonify({"success": False, "error": "Invalid chat session."}), 400
 
     if not user_text:
         return jsonify({"success": False, "error": "Message cannot be empty."}), 400
 
-    user_id = session["user_id"]
     db = get_db()
     cursor = db.cursor()
 
@@ -127,17 +141,27 @@ def send_message():
 
     # Fetch conversation history
     history = _get_session_messages(session_id)
+    genuine_complaint_present = has_genuine_complaint(history)
 
-    # 1. RAG Knowledge Retrieval
-    rag_articles = search_knowledge_base(user_text, top_k=2)
+    if is_ticket_creation_request(user_text) and not genuine_complaint_present:
+        rag_articles = []
+        ai_response = (
+            "I cannot consider casual conversation (such as greetings like \"hi\", small talk like \"how are you\", "
+            "or thank-you messages) as a support complaint to create a ticket.\n\n"
+            "Please describe the actual IT, hardware, software, network, or workplace issue you are experiencing, "
+            "and I will help troubleshoot it or escalate it into a support ticket."
+        )
+    else:
+        # 1. RAG Knowledge Retrieval
+        rag_articles = search_knowledge_base(user_text, top_k=2)
 
-    # 2. Gemini Generative AI Response
-    ai_response = generate_troubleshooting_response(
-        employee_name=session.get("full_name", "Employee"),
-        user_message=user_text,
-        conversation_history=history,
-        rag_articles=rag_articles,
-    )
+        # 2. Gemini Generative AI Response
+        ai_response = generate_troubleshooting_response(
+            employee_name=session.get("full_name", "Employee"),
+            user_message=user_text,
+            conversation_history=history,
+            rag_articles=rag_articles,
+        )
 
     # Record AI message
     cursor.execute(
@@ -155,7 +179,8 @@ def send_message():
         "success": True,
         "ai_message": ai_response,
         "reply": ai_response,
-        "matched_articles": [a.get("title") for a in rag_articles]
+        "matched_articles": [a.get("title") for a in rag_articles],
+        "can_escalate": genuine_complaint_present,
     })
 
 
@@ -182,6 +207,17 @@ def predict_escalation():
 
     if not messages:
         return jsonify({"success": False, "error": "No messages in conversation to analyze."}), 400
+
+    if not has_genuine_complaint(messages):
+        return jsonify({
+            "success": False,
+            "is_non_complaint": True,
+            "error": (
+                "This chat does not contain a genuine IT or workplace complaint "
+                "(casual greetings, small talk, or thank-you messages cannot be turned into a ticket). "
+                "Please describe an actual issue first."
+            ),
+        }), 400
 
     # Extract subject & description from dialogue
     subject, description = summarize_complaint(messages)
@@ -213,12 +249,16 @@ def predict_escalation():
 def confirm_ticket():
     """Employee confirms the ML prediction and creates the ticket."""
     user_id = session["user_id"]
+    allowed, wait_sec = check_rate_limit("confirm_ticket", str(user_id), max_requests=20, window_seconds=60)
+    if not allowed:
+        return jsonify({"success": False, "error": f"Too many submissions. Please wait {wait_sec}s."}), 429
+
     data = request.get_json(silent=True) or request.form
-    subject = (data.get("subject") or "").strip()
-    description = (data.get("description") or "").strip()
-    queue = (data.get("queue") or "").strip()
-    priority = (data.get("priority") or "MEDIUM").strip().upper()
-    ai_solution = (data.get("ai_solution") or "").strip()
+    subject = sanitize_text(data.get("subject") or "", max_length=255)
+    description = sanitize_text(data.get("description") or "", max_length=4000)
+    queue = sanitize_text(data.get("queue") or "", max_length=100)
+    priority = sanitize_text(data.get("priority") or "MEDIUM", max_length=20).upper()
+    ai_solution = sanitize_text(data.get("ai_solution") or "", max_length=4000)
     session_id = data.get("session_id")
 
     try:
@@ -235,6 +275,16 @@ def confirm_ticket():
         if request.is_json:
             return jsonify({"success": False, "error": "Subject and description are required."}), 400
         flash("Subject and description are required.", "danger")
+        return redirect(url_for("chatbot.index"))
+
+    if not is_genuine_complaint(subject) and not is_genuine_complaint(description):
+        err_msg = (
+            "Cannot create a support ticket: casual messages (greetings, small talk, or thank-you notes) "
+            "cannot be considered a complaint. Please describe an actual IT or workplace issue."
+        )
+        if request.is_json:
+            return jsonify({"success": False, "is_non_complaint": True, "error": err_msg}), 400
+        flash(err_msg, "warning")
         return redirect(url_for("chatbot.index"))
 
     # Create ticket with ML prediction audit

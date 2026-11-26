@@ -4,224 +4,443 @@
 {% block body_class %}bg-admin-page{% endblock %}
 
 {% block content %}
+<style>
+  .emp-glass-card {
+    background: var(--glass-card) !important;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(31,38,135,0.08);
+  }
+  .emp-metric-card {
+    background: var(--glass-card) !important;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 4px 20px rgba(31,38,135,0.07);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .emp-metric-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 28px rgba(31,38,135,0.14);
+  }
+  .emp-metric-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; flex-shrink: 0;
+  }
+  .emp-metric-value {
+    font-size: 2rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.5px;
+    color: var(--text-primary);
+  }
+  .emp-metric-label {
+    font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted);
+  }
+  .glass-search-bar {
+    background: var(--glass-card) !important;
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 16px;
+    padding: 1rem 1.25rem;
+  }
+  .glass-input {
+    background: rgba(255,255,255,0.26) !important;
+    border: 1.5px solid rgba(255,255,255,0.52) !important;
+    border-radius: 10px !important;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .glass-input:focus {
+    border-color: rgba(139,92,246,0.5) !important;
+    box-shadow: 0 0 0 3px rgba(139,92,246,0.14) !important;
+    background: rgba(255,255,255,0.42) !important;
+  }
+  .glass-input-prefix {
+    background: rgba(255,255,255,0.26) !important;
+    border: 1.5px solid rgba(255,255,255,0.52) !important;
+    border-right: none !important;
+    border-radius: 10px 0 0 10px !important;
+    color: #8b5cf6;
+  }
+  .emp-table thead th {
+    background: linear-gradient(135deg, rgba(237,233,254,0.9), rgba(221,214,254,0.6));
+    color: #4c1d95;
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 0.9rem 1rem; border-bottom: 2px solid rgba(139,92,246,0.15);
+    white-space: nowrap;
+  }
+  .emp-table tbody tr {
+    transition: background 0.15s;
+    border-bottom: 1px solid rgba(139,92,246,0.06);
+  }
+  .emp-table tbody tr:hover {
+    background: rgba(237,233,254,0.35) !important;
+  }
+  .emp-table tbody td { padding: 0.85rem 1rem; vertical-align: middle; }
+  .emp-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.95rem; font-weight: 700; flex-shrink: 0;
+    background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(167,139,250,0.2));
+    color: #7c3aed;
+    border: 1.5px solid rgba(139,92,246,0.2);
+  }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 0.72rem; font-weight: 600; padding: 0.3rem 0.75rem;
+    border-radius: 20px; white-space: nowrap;
+  }
+  .status-pill .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .pill-active   { background: rgba(16,185,129,0.1); color: #059669; border: 1px solid rgba(16,185,129,0.25); }
+  .pill-active .dot   { background: #10b981; box-shadow: 0 0 0 2px rgba(16,185,129,0.25); }
+  .pill-pending  { background: rgba(245,158,11,0.1); color: #d97706; border: 1px solid rgba(245,158,11,0.25); }
+  .pill-pending .dot  { background: #f59e0b; box-shadow: 0 0 0 2px rgba(245,158,11,0.25); }
+  .pill-suspended{ background: rgba(100,116,139,0.1); color: #64748b; border: 1px solid rgba(100,116,139,0.25); }
+  .pill-suspended .dot{ background: #94a3b8; }
+  .pill-rejected { background: rgba(239,68,68,0.1); color: #dc2626; border: 1px solid rgba(239,68,68,0.25); }
+  .pill-rejected .dot { background: #ef4444; box-shadow: 0 0 0 2px rgba(239,68,68,0.2); }
+  .dept-badge {
+    display: inline-block; font-size: 0.72rem; font-weight: 600;
+    padding: 0.25rem 0.65rem; border-radius: 8px;
+    background: rgba(139,92,246,0.1); color: #7c3aed;
+    border: 1px solid rgba(139,92,246,0.18);
+  }
+  .btn-approve-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.75rem; font-weight: 600; padding: 0.3rem 0.9rem;
+    border-radius: 20px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white; transition: opacity 0.2s, transform 0.15s;
+    box-shadow: 0 2px 8px rgba(16,185,129,0.3);
+  }
+  .btn-approve-pill:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-reject-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.75rem; font-weight: 600; padding: 0.3rem 0.9rem;
+    border-radius: 20px; cursor: pointer;
+    background: transparent; color: #dc2626;
+    border: 1.5px solid rgba(239,68,68,0.5);
+    transition: all 0.2s;
+  }
+  .btn-reject-pill:hover { background: rgba(239,68,68,0.08); border-color: #ef4444; }
+  .btn-suspend-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.75rem; font-weight: 600; padding: 0.3rem 0.9rem;
+    border-radius: 20px; cursor: pointer;
+    background: transparent; color: #d97706;
+    border: 1.5px solid rgba(245,158,11,0.4);
+    transition: all 0.2s;
+  }
+  .btn-suspend-pill:hover { background: rgba(245,158,11,0.08); }
+  .btn-activate-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.75rem; font-weight: 600; padding: 0.3rem 0.9rem;
+    border-radius: 20px; cursor: pointer;
+    background: transparent; color: #059669;
+    border: 1.5px solid rgba(16,185,129,0.4);
+    transition: all 0.2s;
+  }
+  .btn-activate-pill:hover { background: rgba(16,185,129,0.08); }
+  .page-header-glass {
+    background: var(--glass-card) !important;
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 20px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 20px rgba(31,38,135,0.07);
+  }
+  .admin-breadcrumb {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 0.3rem 0.85rem; border-radius: 20px;
+    background: linear-gradient(135deg, rgba(139,92,246,0.12), rgba(167,139,250,0.15));
+    color: #7c3aed; border: 1px solid rgba(139,92,246,0.2);
+    margin-bottom: 0.6rem;
+  }
+  .emp-empty-state {
+    padding: 4rem 2rem; text-align: center;
+  }
+  .emp-empty-icon {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, rgba(139,92,246,0.1), rgba(167,139,250,0.15));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.2rem; color: #a78bfa;
+    margin: 0 auto 1.25rem;
+  }
+  .mobile-emp-card {
+    background: var(--glass-card) !important;
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 16px;
+    padding: 1.1rem;
+    box-shadow: 0 4px 16px rgba(31,38,135,0.07);
+  }
+
+  /* ── Dark Mode Overrides for Employee Administration ── */
+  html[data-theme="dark"] .emp-glass-card,
+  html[data-theme="dark"] .emp-metric-card,
+  html[data-theme="dark"] .glass-search-bar,
+  html[data-theme="dark"] .page-header-glass,
+  html[data-theme="dark"] .mobile-emp-card {
+    background: rgba(12, 18, 40, 0.36) !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.40) !important;
+  }
+  html[data-theme="dark"] .emp-metric-value {
+    color: #ffffff !important;
+  }
+  html[data-theme="dark"] .emp-table thead th {
+    background: rgba(15, 23, 42, 0.42) !important;
+    color: #cbd5e1 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+  }
+  html[data-theme="dark"] .emp-table tbody td {
+    color: #f1f5f9 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  html[data-theme="dark"] .emp-table tbody tr:hover {
+    background: rgba(59, 130, 246, 0.18) !important;
+  }
+  html[data-theme="dark"] .glass-input {
+    background: rgba(15, 23, 42, 0.34) !important;
+    border-color: rgba(255, 255, 255, 0.20) !important;
+    color: #ffffff !important;
+  }
+  html[data-theme="dark"] .glass-input-prefix {
+    background: rgba(15, 23, 42, 0.34) !important;
+    border-color: rgba(255, 255, 255, 0.20) !important;
+    color: #a78bfa !important;
+  }
+</style>
+
 <div class="py-3">
-    <!-- Header -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+  <!-- Page Header -->
+  <div class="page-header-glass">
+    <div class="d-flex flex-wrap justify-content-between align-items-center">
+      <div>
+        <div class="admin-breadcrumb">
+          <i class="bi bi-shield-lock"></i> User Administration
+        </div>
+        <h3 class="fw-bold mb-1 text-body" style="letter-spacing: -0.3px;">Employee Management</h3>
+        <p class="text-muted small mb-0">Approve pending registrations, suspend or reactivate corporate employee accounts.</p>
+      </div>
+      <div class="mt-3 mt-md-0">
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-sm rounded-pill px-4 fw-semibold"
+           style="background: rgba(139,92,246,0.1); color: var(--color-primary); border: 1.5px solid rgba(139,92,246,0.25);">
+          <i class="bi bi-arrow-left me-1"></i> Admin Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metric Cards Row (Auto-Fit Grid) -->
+  <div class="glass-auto-grid mb-4">
+    <div class="emp-metric-card">
+      <div class="d-flex justify-content-between align-items-center">
         <div>
-            <span class="badge bg-danger-subtle text-danger fw-semibold px-2.5 py-1 mb-1">
-                <i class="bi bi-shield-lock me-1"></i> User Administration
-            </span>
-            <h3 class="fw-bold text-dark mb-1">Employee Management</h3>
-            <p class="text-muted small mb-0">Approve pending employee registrations, suspend or reactivate corporate employee accounts.</p>
+          <div class="emp-metric-label">Total Registered</div>
+          <div class="emp-metric-value">{{ employees|length }}</div>
         </div>
-        <div class="mt-3 mt-md-0">
-            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-                <i class="bi bi-arrow-left me-1"></i> Admin Dashboard
-            </a>
+        <div class="emp-metric-icon glass-aspect-square" style="background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(167,139,250,0.2)); color: #7c3aed;">
+          <i class="bi bi-people-fill"></i>
         </div>
+      </div>
     </div>
-
-    <!-- Quick Metrics Row -->
-    <div class="row g-3 mb-4">
-        <div class="col-sm-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="metric-label">Total Registered</div>
-                        <div class="metric-value">{{ employees|length }}</div>
-                    </div>
-                    <div class="stat-icon bg-primary bg-opacity-10 text-primary">
-                        <i class="bi bi-people-fill"></i>
-                    </div>
-                </div>
-            </div>
+    <div class="emp-metric-card">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="emp-metric-label">Pending Verification</div>
+          <div class="emp-metric-value" style="color: #d97706;">
+            {{ employees|selectattr('status', 'equalto', 'PENDING')|list|length }}
+          </div>
         </div>
-        <div class="col-sm-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="metric-label">Pending Verification</div>
-                        <div class="metric-value text-warning">
-                            {{ employees|selectattr('status', 'equalto', 'PENDING')|list|length }}
-                        </div>
-                    </div>
-                    <div class="stat-icon bg-warning bg-opacity-10 text-warning">
-                        <i class="bi bi-clock-history"></i>
-                    </div>
-                </div>
-            </div>
+        <div class="emp-metric-icon glass-aspect-square" style="background: rgba(245,158,11,0.12); color: #d97706;">
+          <i class="bi bi-clock-history"></i>
         </div>
-        <div class="col-sm-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="metric-label">Active Accounts</div>
-                        <div class="metric-value text-success">
-                            {{ employees|selectattr('status', 'equalto', 'ACTIVE')|list|length }}
-                        </div>
-                    </div>
-                    <div class="stat-icon bg-success bg-opacity-10 text-success">
-                        <i class="bi bi-check-circle-fill"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
+      </div>
     </div>
-
-    <!-- Search & Filter Bar -->
-    <div class="card card-enterprise p-3 mb-4">
-        <div class="row g-2 align-items-center">
-            <div class="col-md-6 col-lg-5">
-                <div class="input-group">
-                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                    <input type="text" id="tableSearchInput" class="form-control border-start-0 ps-0" placeholder="Search by name, email, department, or status...">
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-7 text-md-end text-muted small align-self-center">
-                Showing <strong>{{ employees|length }}</strong> employee records
-            </div>
+    <div class="emp-metric-card">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="emp-metric-label">Active Accounts</div>
+          <div class="emp-metric-value" style="color: #059669;">
+            {{ employees|selectattr('status', 'equalto', 'ACTIVE')|list|length }}
+          </div>
         </div>
+        <div class="emp-metric-icon glass-aspect-square" style="background: rgba(16,185,129,0.12); color: #059669;">
+          <i class="bi bi-check-circle-fill"></i>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <!-- Table & Mobile Card View Container -->
-    <div class="card card-enterprise overflow-hidden">
-        {% if employees %}
-            <!-- Desktop Table View -->
-            <div class="table-responsive d-none d-md-block">
-                <table class="table table-hover align-middle mb-0 table-searchable">
-                    <thead class="table-light small text-uppercase text-muted">
-                        <tr>
-                            <th class="ps-4">Employee</th>
-                            <th>Email Address</th>
-                            <th>Department</th>
-                            <th>Status</th>
-                            <th>Registered</th>
-                            <th class="text-end pe-4">Management Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for emp in employees %}
-                            <tr>
-                                <td class="ps-4">
-                                    <div class="d-flex align-items-center">
-                                        <div class="stat-icon bg-primary bg-opacity-10 text-primary me-2.5 rounded-circle" style="width: 36px; height: 36px; font-size: 0.95rem;">
-                                            <i class="bi bi-person"></i>
-                                        </div>
-                                        <strong class="text-dark">{{ emp.full_name }}</strong>
-                                    </div>
-                                </td>
-                                <td><span class="small font-monospace text-muted">{{ emp.email }}</span></td>
-                                <td><span class="badge bg-light text-dark border">{{ emp.department or 'General' }}</span></td>
-                                <td>
-                                    {% if emp.status == 'ACTIVE' %}
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle"><span class="status-dot"></span>Active</span>
-                                    {% elif emp.status == 'PENDING' %}
-                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle"><span class="status-dot"></span>Pending Approval</span>
-                                    {% elif emp.status == 'SUSPENDED' %}
-                                        <span class="badge bg-secondary-subtle text-secondary border"><span class="status-dot"></span>Suspended</span>
-                                    {% else %}
-                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><span class="status-dot"></span>Rejected</span>
-                                    {% endif %}
-                                </td>
-                                <td class="small text-muted">{{ emp.created_at.strftime('%b %d, %Y') }}</td>
-                                <td class="text-end pe-4">
-                                    <div class="d-inline-flex gap-1.5">
-                                        {% if emp.status == 'PENDING' %}
-                                            <form method="POST" action="{{ url_for('admin.approve_employee', user_id=emp.id) }}" class="d-inline">
-                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                                <button class="btn btn-success btn-sm rounded-pill px-3" type="submit">
-                                                    <i class="bi bi-check-lg me-1"></i> Approve
-                                                </button>
-                                            </form>
-                                            <form method="POST" action="{{ url_for('admin.reject_employee', user_id=emp.id) }}" class="d-inline">
-                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                                <button class="btn btn-outline-danger btn-sm rounded-pill px-3" type="submit">
-                                                    Reject
-                                                </button>
-                                            </form>
-                                        {% elif emp.status == 'ACTIVE' %}
-                                            <form method="POST" action="{{ url_for('admin.suspend_employee', user_id=emp.id) }}" class="d-inline">
-                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                                <button class="btn btn-outline-warning text-dark btn-sm rounded-pill px-3" type="submit">
-                                                    <i class="bi bi-pause-circle me-1"></i> Suspend
-                                                </button>
-                                            </form>
-                                        {% elif emp.status == 'SUSPENDED' or emp.status == 'REJECTED' %}
-                                            <form method="POST" action="{{ url_for('admin.activate_employee', user_id=emp.id) }}" class="d-inline">
-                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                                <button class="btn btn-outline-success btn-sm rounded-pill px-3" type="submit">
-                                                    <i class="bi bi-play-circle me-1"></i> Activate
-                                                </button>
-                                            </form>
-                                        {% endif %}
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+  <!-- Search & Filter Bar -->
+  <div class="glass-search-bar mb-4">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-7 col-lg-6">
+        <div class="input-group">
+          <span class="input-group-text glass-input-prefix"><i class="bi bi-search"></i></span>
+          <input type="text" id="tableSearchInput" class="form-control glass-input border-start-0 ps-0"
+                 placeholder="Search by name, email, department, or status…">
+        </div>
+      </div>
+      <div class="col-md-5 col-lg-6 text-md-end">
+        <span class="small text-muted">
+          Showing <strong class="text-primary">{{ employees|length }}</strong> employee records
+        </span>
+      </div>
+    </div>
+  </div>
 
-            <!-- Mobile Card View (<768px) -->
-            <div class="d-md-none p-3 vstack gap-3">
-                {% for emp in employees %}
-                    <div class="card p-3 border rounded-3 bg-light mobile-ticket-card">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <strong class="text-dark">{{ emp.full_name }}</strong>
-                            {% if emp.status == 'ACTIVE' %}
-                                <span class="badge bg-success-subtle text-success border border-success-subtle"><span class="status-dot"></span>Active</span>
-                            {% elif emp.status == 'PENDING' %}
-                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle"><span class="status-dot"></span>Pending</span>
-                            {% elif emp.status == 'SUSPENDED' %}
-                                <span class="badge bg-secondary-subtle text-secondary border"><span class="status-dot"></span>Suspended</span>
-                            {% else %}
-                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><span class="status-dot"></span>Rejected</span>
-                            {% endif %}
-                        </div>
-                        <div class="small text-muted font-monospace mb-1">{{ emp.email }}</div>
-                        <div class="d-flex justify-content-between align-items-center small text-muted mb-3">
-                            <span><i class="bi bi-building me-1"></i>{{ emp.department or 'General' }}</span>
-                            <span>{{ emp.created_at.strftime('%b %d, %Y') }}</span>
-                        </div>
-                        <div class="d-flex gap-2">
-                            {% if emp.status == 'PENDING' %}
-                                <form method="POST" action="{{ url_for('admin.approve_employee', user_id=emp.id) }}" class="flex-grow-1">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <button class="btn btn-success btn-sm w-100 rounded-pill" type="submit">
-                                        <i class="bi bi-check-lg me-1"></i> Approve
-                                    </button>
-                                </form>
-                                <form method="POST" action="{{ url_for('admin.reject_employee', user_id=emp.id) }}" class="flex-grow-1">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <button class="btn btn-outline-danger btn-sm w-100 rounded-pill" type="submit">
-                                        Reject
-                                    </button>
-                                </form>
-                            {% elif emp.status == 'ACTIVE' %}
-                                <form method="POST" action="{{ url_for('admin.suspend_employee', user_id=emp.id) }}" class="w-100">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <button class="btn btn-outline-warning text-dark btn-sm w-100 rounded-pill" type="submit">
-                                        <i class="bi bi-pause-circle me-1"></i> Suspend Account
-                                    </button>
-                                </form>
-                            {% elif emp.status == 'SUSPENDED' or emp.status == 'REJECTED' %}
-                                <form method="POST" action="{{ url_for('admin.activate_employee', user_id=emp.id) }}" class="w-100">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <button class="btn btn-outline-success btn-sm w-100 rounded-pill" type="submit">
-                                        <i class="bi bi-play-circle me-1"></i> Activate Account
-                                    </button>
-                                </form>
-                            {% endif %}
-                        </div>
+  <!-- Table Card -->
+  <div class="emp-glass-card overflow-hidden">
+    {% if employees %}
+      <!-- Desktop Table View -->
+      <div class="table-responsive d-none d-md-block">
+        <table class="table emp-table align-middle mb-0 table-searchable">
+          <thead>
+            <tr>
+              <th class="ps-4">Employee</th>
+              <th>Email Address</th>
+              <th>Department</th>
+              <th>Status</th>
+              <th>Registered</th>
+              <th class="text-end pe-4">Management Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for emp in employees %}
+              <tr>
+                <td class="ps-4">
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="emp-avatar">
+                      {{ emp.full_name[0]|upper if emp.full_name else '?' }}
                     </div>
-                {% endfor %}
+                    <strong class="text-body">{{ emp.full_name }}</strong>
+                  </div>
+                </td>
+                <td><span class="small font-monospace text-muted">{{ emp.email }}</span></td>
+                <td><span class="dept-badge">{{ emp.department or 'General' }}</span></td>
+                <td>
+                  {% if emp.status == 'ACTIVE' %}
+                    <span class="status-pill pill-active"><span class="dot"></span>Active</span>
+                  {% elif emp.status == 'PENDING' %}
+                    <span class="status-pill pill-pending"><span class="dot"></span>Pending Approval</span>
+                  {% elif emp.status == 'SUSPENDED' %}
+                    <span class="status-pill pill-suspended"><span class="dot"></span>Suspended</span>
+                  {% else %}
+                    <span class="status-pill pill-rejected"><span class="dot"></span>Rejected</span>
+                  {% endif %}
+                </td>
+                <td class="small text-muted">{{ emp.created_at.strftime('%b %d, %Y') }}</td>
+                <td class="text-end pe-4">
+                  <div class="d-inline-flex gap-2">
+                    {% if emp.status == 'PENDING' %}
+                      <form method="POST" action="{{ url_for('admin.approve_employee', user_id=emp.id) }}" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn-approve-pill" type="submit">
+                          <i class="bi bi-check-lg"></i> Approve
+                        </button>
+                      </form>
+                      <form method="POST" action="{{ url_for('admin.reject_employee', user_id=emp.id) }}" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn-reject-pill" type="submit">Reject</button>
+                      </form>
+                    {% elif emp.status == 'ACTIVE' %}
+                      <form method="POST" action="{{ url_for('admin.suspend_employee', user_id=emp.id) }}" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn-suspend-pill" type="submit">
+                          <i class="bi bi-pause-circle"></i> Suspend
+                        </button>
+                      </form>
+                    {% elif emp.status == 'SUSPENDED' or emp.status == 'REJECTED' %}
+                      <form method="POST" action="{{ url_for('admin.activate_employee', user_id=emp.id) }}" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn-activate-pill" type="submit">
+                          <i class="bi bi-play-circle"></i> Activate
+                        </button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Card View (<768px) -->
+      <div class="d-md-none p-3 vstack gap-3">
+        {% for emp in employees %}
+          <div class="mobile-emp-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <div class="emp-avatar" style="width:34px;height:34px;font-size:0.85rem;">
+                  {{ emp.full_name[0]|upper if emp.full_name else '?' }}
+                </div>
+                <strong class="text-body">{{ emp.full_name }}</strong>
+              </div>
+              {% if emp.status == 'ACTIVE' %}
+                <span class="status-pill pill-active"><span class="dot"></span>Active</span>
+              {% elif emp.status == 'PENDING' %}
+                <span class="status-pill pill-pending"><span class="dot"></span>Pending</span>
+              {% elif emp.status == 'SUSPENDED' %}
+                <span class="status-pill pill-suspended"><span class="dot"></span>Suspended</span>
+              {% else %}
+                <span class="status-pill pill-rejected"><span class="dot"></span>Rejected</span>
+              {% endif %}
             </div>
-        {% else %}
-            <div class="text-center py-5 text-muted">
-                <i class="bi bi-people fs-2 d-block mb-2 text-muted opacity-50"></i>
-                No employees registered yet.
+            <div class="small text-muted font-monospace mb-1">{{ emp.email }}</div>
+            <div class="d-flex justify-content-between align-items-center small mb-3">
+              <span class="dept-badge"><i class="bi bi-building me-1"></i>{{ emp.department or 'General' }}</span>
+              <span class="text-muted">{{ emp.created_at.strftime('%b %d, %Y') }}</span>
             </div>
-        {% endif %}
-    </div>
+            <div class="d-flex gap-2">
+              {% if emp.status == 'PENDING' %}
+                <form method="POST" action="{{ url_for('admin.approve_employee', user_id=emp.id) }}" class="flex-grow-1">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn-approve-pill w-100 justify-content-center" type="submit">
+                    <i class="bi bi-check-lg"></i> Approve
+                  </button>
+                </form>
+                <form method="POST" action="{{ url_for('admin.reject_employee', user_id=emp.id) }}" class="flex-grow-1">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn-reject-pill w-100 justify-content-center" type="submit">Reject</button>
+                </form>
+              {% elif emp.status == 'ACTIVE' %}
+                <form method="POST" action="{{ url_for('admin.suspend_employee', user_id=emp.id) }}" class="w-100">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn-suspend-pill w-100 justify-content-center" type="submit">
+                    <i class="bi bi-pause-circle"></i> Suspend Account
+                  </button>
+                </form>
+              {% elif emp.status == 'SUSPENDED' or emp.status == 'REJECTED' %}
+                <form method="POST" action="{{ url_for('admin.activate_employee', user_id=emp.id) }}" class="w-100">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn-activate-pill w-100 justify-content-center" type="submit">
+                    <i class="bi bi-play-circle"></i> Activate Account
+                  </button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+    {% else %}
+      <!-- Empty State -->
+      <div class="emp-empty-state">
+        <div class="emp-empty-icon">
+          <i class="bi bi-people"></i>
+        </div>
+        <h5 class="fw-bold mb-1 text-body">No Employees Registered</h5>
+        <p class="text-muted small mb-0">Employee accounts will appear here once they register on the portal.</p>
+      </div>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

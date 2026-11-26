@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Executive Analytics & System Reports | Phoenix Softech Help Desk{% endblock %}
+{% block title %}Executive Analytics & System Reports | Resolvix{% endblock %}
 {% block body_class %}bg-admin-page{% endblock %}
 
 {% block content %}
@@ -11,18 +11,24 @@
             <span class="badge bg-primary-subtle text-primary fw-semibold px-2 py-1 mb-1">
                 <i class="bi bi-graph-up-arrow me-1"></i> Executive Analytics &middot; Phoenix Softech
             </span>
-            <h3 class="fw-bold text-dark mb-1">System Reports & Performance</h3>
+            <h3 class="fw-bold text-body mb-1">System Reports & Performance</h3>
             <p class="text-muted small mb-0">Live analytics across employee complaints, chat resolutions, support queues, ticket lifecycles, and machine learning models.</p>
         </div>
         <div class="d-flex flex-wrap gap-2 mt-3 mt-md-0 no-print">
-            <button type="button" onclick="window.print()" class="btn btn-outline-secondary btn-sm rounded-pill px-3 shadow-sm">
-                <i class="bi bi-printer me-1"></i> Print / Save PDF
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#printSavePdfModal" id="printSavePdfBtn">
+                <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i> Print / Save PDF
             </button>
             <div class="dropdown">
                 <button class="btn btn-success btn-sm rounded-pill px-3 dropdown-toggle shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <i class="bi bi-download me-1"></i> Export Reports
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                    <li>
+                        <a class="dropdown-item small fw-semibold" href="{{ url_for('reports.export_pdf', period=date_filter.period, start_date=date_filter.start_str, end_date=date_filter.end_str) }}">
+                            <i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i> Download Executive Report (PDF)
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
                     <li>
                         <a class="dropdown-item small" href="{{ url_for('reports.export_chats_csv', period=date_filter.period, start_date=date_filter.start_str, end_date=date_filter.end_str) }}">
                             <i class="bi bi-chat-left-text text-primary me-2"></i> Export Chat Complaints (CSV)
@@ -41,49 +47,67 @@
         </div>
     </div>
 
-    <!-- DATE RANGE FILTER BAR -->
-    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white no-print">
-        <form method="GET" action="{{ url_for('reports.index') }}" id="dateFilterForm">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                <!-- Preset Period Buttons -->
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <span class="small fw-bold text-muted text-uppercase me-1"><i class="bi bi-calendar3 me-1"></i> Date Filter:</span>
-                    <div class="btn-group btn-group-sm rounded-pill p-1 bg-light border" role="group">
-                        <a href="{{ url_for('reports.index', period='all') }}" class="btn rounded-pill px-3 {{ 'btn-primary text-white' if date_filter.period == 'all' else 'btn-light text-muted' }}">All Time</a>
-                        <a href="{{ url_for('reports.index', period='weekly') }}" class="btn rounded-pill px-3 {{ 'btn-primary text-white' if date_filter.period == 'weekly' else 'btn-light text-muted' }}">Weekly (7d)</a>
-                        <a href="{{ url_for('reports.index', period='monthly') }}" class="btn rounded-pill px-3 {{ 'btn-primary text-white' if date_filter.period == 'monthly' else 'btn-light text-muted' }}">Monthly (30d)</a>
-                        <a href="{{ url_for('reports.index', period='yearly') }}" class="btn rounded-pill px-3 {{ 'btn-primary text-white' if date_filter.period == 'yearly' else 'btn-light text-muted' }}">Yearly (365d)</a>
-                    </div>
-                </div>
+    <!-- Dedicated Print Header (Visible only when Printing/Saving to PDF via Browser) -->
+    <div class="d-none d-print-block mb-4 pb-3 border-bottom">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold text-dark mb-1">Phoenix Softech &middot; Resolvix</h2>
+                <h5 class="text-secondary mb-1">Executive Performance &amp; System Reports Document</h5>
+                <div class="small text-muted">Active Scope: <strong>{{ date_filter.label }}</strong></div>
+            </div>
+            <div class="text-end">
+                <span class="badge border border-dark text-dark px-3 py-2 font-monospace">CONFIDENTIAL &middot; EXECUTIVE AUDIT</span>
+            </div>
+        </div>
+    </div>
 
-                <!-- Custom Date Range Form -->
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <input type="hidden" name="period" value="custom">
-                    <div class="input-group input-group-sm" style="max-width: 170px;">
-                        <span class="input-group-text bg-light text-muted small"><i class="bi bi-calendar-event"></i></span>
-                        <input type="date" class="form-control" name="start_date" id="startDateInput" value="{{ date_filter.start_str }}" required>
-                    </div>
-                    <span class="text-muted small">to</span>
-                    <div class="input-group input-group-sm" style="max-width: 170px;">
-                        <span class="input-group-text bg-light text-muted small"><i class="bi bi-calendar-check"></i></span>
-                        <input type="date" class="form-control" name="end_date" id="endDateInput" value="{{ date_filter.end_str }}" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold">
-                        <i class="bi bi-funnel-fill me-1"></i> Apply
-                    </button>
-                    {% if date_filter.is_filtered %}
-                        <a href="{{ url_for('reports.index', period='all') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-2" title="Reset Filters">
-                            <i class="bi bi-x-circle"></i> Reset
-                        </a>
-                    {% endif %}
+    <!-- DATE RANGE FILTER BAR -->
+    <div class="card card-enterprise border-0 shadow-sm rounded-4 p-3 mb-4 no-print">
+        <form method="GET" action="{{ url_for('reports.index') }}" id="dateFilterForm" class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <!-- Preset Period Pills (Horizontal) -->
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="small fw-bold text-muted text-uppercase d-inline-flex align-items-center gap-1 text-nowrap">
+                    <i class="bi bi-calendar3 text-primary"></i> Date Filter:
+                </span>
+                <div class="d-inline-flex flex-row flex-wrap align-items-center gap-1 p-1 rounded-pill glass-surface border" role="group" aria-label="Preset date ranges" style="width: auto;">
+                    <a href="{{ url_for('reports.index', period='all') }}" class="btn btn-sm rounded-pill px-3 border-0 text-nowrap {{ 'btn-primary text-white shadow-sm' if date_filter.period == 'all' else 'text-body' }}">All Time</a>
+                    <a href="{{ url_for('reports.index', period='weekly') }}" class="btn btn-sm rounded-pill px-3 border-0 text-nowrap {{ 'btn-primary text-white shadow-sm' if date_filter.period == 'weekly' else 'text-body' }}">Weekly (7d)</a>
+                    <a href="{{ url_for('reports.index', period='monthly') }}" class="btn btn-sm rounded-pill px-3 border-0 text-nowrap {{ 'btn-primary text-white shadow-sm' if date_filter.period == 'monthly' else 'text-body' }}">Monthly (30d)</a>
+                    <a href="{{ url_for('reports.index', period='yearly') }}" class="btn btn-sm rounded-pill px-3 border-0 text-nowrap {{ 'btn-primary text-white shadow-sm' if date_filter.period == 'yearly' else 'text-body' }}">Yearly (365d)</a>
                 </div>
+            </div>
+
+            <!-- Custom Date Range Picker (Horizontal) -->
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <input type="hidden" name="period" value="custom">
+                <div class="input-group input-group-sm" style="width: 165px;">
+                    <button type="button" class="input-group-text text-muted small date-picker-trigger" data-target="startDateInput" title="Choose start date" aria-label="Choose start date" style="cursor: pointer;">
+                        <i class="bi bi-calendar-event"></i>
+                    </button>
+                    <input type="date" class="form-control" name="start_date" id="startDateInput" value="{{ date_filter.start_str }}" aria-label="Start date" required>
+                </div>
+                <span class="text-muted small fw-semibold">to</span>
+                <div class="input-group input-group-sm" style="width: 165px;">
+                    <button type="button" class="input-group-text text-muted small date-picker-trigger" data-target="endDateInput" title="Choose end date" aria-label="Choose end date" style="cursor: pointer;">
+                        <i class="bi bi-calendar-check"></i>
+                    </button>
+                    <input type="date" class="form-control" name="end_date" id="endDateInput" value="{{ date_filter.end_str }}" aria-label="End date" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold shadow-sm text-nowrap">
+                    <i class="bi bi-funnel-fill me-1"></i> Apply
+                </button>
+                {% if date_filter.is_filtered %}
+                    <a href="{{ url_for('reports.index', period='all') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 text-nowrap" title="Reset Filters">
+                        <i class="bi bi-x-circle me-1"></i> Reset
+                    </a>
+                {% endif %}
             </div>
         </form>
     </div>
 
     <!-- Active Filter Banner (Visible in Print & UI) -->
     <div class="alert alert-light border border-primary-subtle rounded-3 py-2 px-3 mb-4 d-flex justify-content-between align-items-center">
-        <div class="small text-dark">
+        <div class="small text-body">
             <i class="bi bi-info-circle-fill text-primary me-2"></i>
             <strong>Active Report Window:</strong> <span class="badge bg-primary-subtle text-primary px-2 py-1 ms-1">{{ date_filter.label }}</span>
             {% if date_filter.start_str and date_filter.end_str %}
@@ -95,72 +119,64 @@
         </div>
     </div>
 
-    <!-- TOP EXECUTIVE KPI CARDS -->
-    <div class="row g-3 mb-4">
+    <!-- TOP EXECUTIVE KPI CARDS (Auto-Fit Grid) -->
+    <div class="glass-auto-grid mb-4">
         <!-- Card 1: Chat Complaints & Deflection -->
-        <div class="col-sm-6 col-lg-3">
-            <div class="stat-card h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small fw-semibold text-uppercase">Employee Complaints</div>
-                        <div class="fs-2 fw-bold text-dark mt-1">{{ chat_summary.total }}</div>
-                        <span class="badge bg-success-subtle text-success small mt-1">
-                            <i class="bi bi-robot me-1"></i> {{ chat_summary.deflection_rate }}% Solved by AI
-                        </span>
-                    </div>
-                    <div class="stat-icon bg-info bg-opacity-10 text-info">
-                        <i class="bi bi-chat-dots-fill"></i>
-                    </div>
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="metric-label">Employee Complaints</div>
+                    <div class="fs-2 fw-bold text-body mt-1">{{ chat_summary.total }}</div>
+                    <span class="badge bg-success-subtle text-success small mt-1">
+                        <i class="bi bi-robot me-1"></i> {{ chat_summary.deflection_rate }}% Solved by AI
+                    </span>
+                </div>
+                <div class="stat-icon bg-info bg-opacity-10 text-info">
+                    <i class="bi bi-chat-dots-fill"></i>
                 </div>
             </div>
         </div>
 
         <!-- Card 2: Support Tickets Logged -->
-        <div class="col-sm-6 col-lg-3">
-            <div class="stat-card h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small fw-semibold text-uppercase">Support Tickets</div>
-                        <div class="fs-2 fw-bold text-dark mt-1">{{ total_tickets }}</div>
-                        <span class="badge bg-primary-subtle text-primary small mt-1">
-                            {{ status_counts.get('RESOLVED', 0) + status_counts.get('CLOSED', 0) }} Resolved
-                        </span>
-                    </div>
-                    <div class="stat-icon bg-primary bg-opacity-10 text-primary">
-                        <i class="bi bi-ticket-perforated-fill"></i>
-                    </div>
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="metric-label">Support Tickets</div>
+                    <div class="fs-2 fw-bold text-body mt-1">{{ total_tickets }}</div>
+                    <span class="badge bg-primary-subtle text-primary small mt-1">
+                        {{ status_counts.get('RESOLVED', 0) + status_counts.get('CLOSED', 0) }} Resolved
+                    </span>
+                </div>
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                    <i class="bi bi-ticket-perforated-fill"></i>
                 </div>
             </div>
         </div>
 
         <!-- Card 3: Avg Resolution Time (MTTR) -->
-        <div class="col-sm-6 col-lg-3">
-            <div class="stat-card h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small fw-semibold text-uppercase">Avg Resolution Time</div>
-                        <div class="fs-2 fw-bold text-dark mt-1">{{ avg_resolution_time_str }}</div>
-                        <span class="badge bg-warning-subtle text-warning small mt-1">Mean Time to Resolve</span>
-                    </div>
-                    <div class="stat-icon bg-warning bg-opacity-10 text-warning">
-                        <i class="bi bi-stopwatch-fill"></i>
-                    </div>
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="metric-label">Avg Resolution Time</div>
+                    <div class="fs-2 fw-bold text-body mt-1">{{ avg_resolution_time_str }}</div>
+                    <span class="badge bg-warning-subtle text-warning small mt-1">Mean Time to Resolve</span>
+                </div>
+                <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                    <i class="bi bi-stopwatch-fill"></i>
                 </div>
             </div>
         </div>
 
         <!-- Card 4: ML Prediction Accuracy & Confidence -->
-        <div class="col-sm-6 col-lg-3">
-            <div class="stat-card h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small fw-semibold text-uppercase">Avg ML Confidence</div>
-                        <div class="fs-2 fw-bold text-success mt-1">{{ avg_prio_conf }}%</div>
-                        <span class="badge bg-success-subtle text-success small mt-1">{{ total_predictions }} ML Inferences</span>
-                    </div>
-                    <div class="stat-icon bg-success bg-opacity-10 text-success">
-                        <i class="bi bi-cpu-fill"></i>
-                    </div>
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="metric-label">Avg ML Confidence</div>
+                    <div class="fs-2 fw-bold text-success mt-1">{{ avg_prio_conf }}%</div>
+                    <span class="badge bg-success-subtle text-success small mt-1">{{ total_predictions }} ML Inferences</span>
+                </div>
+                <div class="stat-icon bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-cpu-fill"></i>
                 </div>
             </div>
         </div>
@@ -169,10 +185,10 @@
     <!-- ============================================================= -->
     <!-- SECTION 1: EMPLOYEE COMPLAINTS CHAT HISTORY REPORT            -->
     <!-- ============================================================= -->
-    <div class="card card-enterprise p-4 mb-4 bg-white shadow-sm">
+    <div class="card card-enterprise p-4 mb-4 shadow-sm">
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
             <div>
-                <h5 class="fw-bold text-dark mb-1">
+                <h5 class="fw-bold text-body mb-1">
                     <i class="bi bi-chat-quote-fill me-2 text-primary"></i> Employee Complaints Chat History Report
                 </h5>
                 <p class="text-muted small mb-0">Analysis of conversational inquiries, self-service automated resolutions, and escalation paths.</p>
@@ -193,7 +209,7 @@
         <!-- Chat Resolution Breakdown Visual -->
         <div class="row g-4 mb-4">
             <div class="col-lg-4">
-                <div class="p-3 bg-light rounded-3 border h-100 d-flex flex-column justify-content-center text-center">
+                <div class="p-3 glass-surface rounded-3 border h-100 d-flex flex-column justify-content-center text-center">
                     <span class="text-muted small text-uppercase fw-semibold mb-1">AI Self-Service Deflection Rate</span>
                     <div class="display-5 fw-bold text-primary my-2">{{ chat_summary.deflection_rate }}%</div>
                     <p class="small text-muted mb-0">
@@ -202,9 +218,9 @@
                 </div>
             </div>
             <div class="col-lg-8">
-                <div class="p-3 bg-light rounded-3 border h-100">
+                <div class="p-3 glass-surface rounded-3 border h-100">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="small fw-bold text-dark">Complaint Outcomes Breakdown</span>
+                        <span class="small fw-bold text-body">Complaint Outcomes Breakdown</span>
                         <span class="small text-muted">Total: {{ chat_summary.total }} sessions</span>
                     </div>
                     <div class="progress" style="height: 24px; border-radius: 12px;">
@@ -251,15 +267,15 @@
                                 {{ chat.created_at.strftime('%Y-%m-%d %H:%M') if chat.created_at else 'N/A' }}
                             </td>
                             <td>
-                                <strong class="text-dark small d-block">{{ chat.employee_name }}</strong>
+                                <strong class="text-body small d-block">{{ chat.employee_name }}</strong>
                                 <span class="text-muted" style="font-size: 0.75rem;">{{ chat.employee_email }}</span>
                             </td>
                             <td>
-                                <span class="badge bg-light text-dark border">{{ chat.employee_department or 'General' }}</span>
+                                <span class="badge glass-badge border text-body">{{ chat.employee_department or 'General' }}</span>
                             </td>
                             <td>
-                                <div class="small text-dark text-truncate" style="max-width: 320px;" title="{{ chat.initial_complaint or 'No message recorded' }}">
-                                    {{ chat.initial_complaint or '<span class="text-muted fst-italic">Greeting / Session initialized</span>'|safe }}
+                                <div class="small text-body text-truncate" style="max-width: 320px;" title="{{ chat.initial_complaint or 'No message recorded' }}">
+                                    {% if chat.initial_complaint %}{{ chat.initial_complaint }}{% else %}<span class="text-muted fst-italic">Greeting / Session initialized</span>{% endif %}
                                 </div>
                             </td>
                             <td class="text-center">
@@ -312,10 +328,10 @@
     <!-- ============================================================= -->
     <!-- SECTION 2: TICKETS HISTORY ANALYTICS REPORT                   -->
     <!-- ============================================================= -->
-    <div class="card card-enterprise p-4 mb-4 bg-white shadow-sm">
+    <div class="card card-enterprise p-4 mb-4 shadow-sm">
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
             <div>
-                <h5 class="fw-bold text-dark mb-1">
+                <h5 class="fw-bold text-body mb-1">
                     <i class="bi bi-ticket-detailed-fill me-2 text-primary"></i> Tickets History & Operational Analytics
                 </h5>
                 <p class="text-muted small mb-0">Detailed historical record of routed service tickets, support queues, urgency priorities, and technician handling.</p>
@@ -327,39 +343,35 @@
             </div>
         </div>
 
-        <!-- Charts & Visual Row -->
-        <div class="row g-4 mb-4">
+        <!-- Charts & Visual Row (Auto-Fit Grid + Locked Aspect Ratio) -->
+        <div class="glass-auto-grid-lg mb-4">
             <!-- Ticket Lifecycle Status Chart -->
-            <div class="col-lg-6">
-                <div class="p-3 bg-light rounded-3 border h-100">
-                    <h6 class="fw-bold text-dark mb-3"><i class="bi bi-pie-chart-fill me-2 text-primary"></i> Ticket Lifecycle Status</h6>
-                    <div style="height: 220px;">
-                        <canvas id="statusChart"></canvas>
+            <div class="p-3 glass-surface rounded-3 border h-100">
+                <h6 class="fw-bold text-body mb-3"><i class="bi bi-pie-chart-fill me-2 text-primary"></i> Ticket Lifecycle Status</h6>
+                <div class="glass-aspect-chart">
+                    <canvas id="statusChart"></canvas>
+                </div>
+                <div class="glass-auto-grid-sm mt-2">
+                    <div class="text-center">
+                        <span class="small text-muted d-block">Pending/Accepted</span>
+                        <strong class="text-primary">{{ status_counts.get('PENDING', 0) + status_counts.get('ACCEPTED', 0) }}</strong>
                     </div>
-                    <div class="row g-2 mt-2">
-                        <div class="col-4 text-center">
-                            <span class="small text-muted d-block">Pending/Accepted</span>
-                            <strong class="text-primary">{{ status_counts.get('PENDING', 0) + status_counts.get('ACCEPTED', 0) }}</strong>
-                        </div>
-                        <div class="col-4 text-center">
-                            <span class="small text-muted d-block">In Progress</span>
-                            <strong class="text-warning">{{ status_counts.get('IN_PROGRESS', 0) }}</strong>
-                        </div>
-                        <div class="col-4 text-center">
-                            <span class="small text-muted d-block">Resolved/Closed</span>
-                            <strong class="text-success">{{ status_counts.get('RESOLVED', 0) + status_counts.get('CLOSED', 0) }}</strong>
-                        </div>
+                    <div class="text-center">
+                        <span class="small text-muted d-block">In Progress</span>
+                        <strong class="text-warning">{{ status_counts.get('IN_PROGRESS', 0) }}</strong>
+                    </div>
+                    <div class="text-center">
+                        <span class="small text-muted d-block">Resolved/Closed</span>
+                        <strong class="text-success">{{ status_counts.get('RESOLVED', 0) + status_counts.get('CLOSED', 0) }}</strong>
                     </div>
                 </div>
             </div>
 
             <!-- Support Queue Distribution Bar Chart -->
-            <div class="col-lg-6">
-                <div class="p-3 bg-light rounded-3 border h-100">
-                    <h6 class="fw-bold text-dark mb-3"><i class="bi bi-bar-chart-steps me-2 text-primary"></i> Support Queue Distribution</h6>
-                    <div style="height: 220px;">
-                        <canvas id="queueChart"></canvas>
-                    </div>
+            <div class="p-3 glass-surface rounded-3 border h-100">
+                <h6 class="fw-bold text-body mb-3"><i class="bi bi-bar-chart-steps me-2 text-primary"></i> Support Queue Distribution</h6>
+                <div class="glass-aspect-chart">
+                    <canvas id="queueChart"></canvas>
                 </div>
             </div>
         </div>
@@ -391,16 +403,16 @@
                                 {{ t.created_at.strftime('%Y-%m-%d') if t.created_at else '' }}
                             </td>
                             <td>
-                                <strong class="text-dark small d-block">{{ t.employee_name }}</strong>
+                                <strong class="text-body small d-block">{{ t.employee_name }}</strong>
                                 <span class="text-muted" style="font-size: 0.75rem;">{{ t.employee_department or 'General' }}</span>
                             </td>
                             <td>
-                                <div class="small text-dark text-truncate" style="max-width: 220px;" title="{{ t.subject }}">
+                                <div class="small text-body text-truncate" style="max-width: 220px;" title="{{ t.subject }}">
                                     {{ t.subject }}
                                 </div>
                             </td>
                             <td>
-                                <span class="badge bg-light text-dark border small">{{ t.queue or 'General' }}</span>
+                                <span class="badge glass-badge border text-body small">{{ t.queue or 'General' }}</span>
                             </td>
                             <td>
                                 {% set p_color = 'danger' if t.priority == 'CRITICAL' else ('warning text-dark' if t.priority == 'HIGH' else ('primary' if t.priority == 'MEDIUM' else 'secondary')) %}
@@ -411,7 +423,7 @@
                             </td>
                             <td>
                                 {% if t.technician_name %}
-                                    <strong class="text-dark small d-block">{{ t.technician_name }}</strong>
+                                    <strong class="text-body small d-block">{{ t.technician_name }}</strong>
                                     <span class="badge bg-secondary-subtle text-secondary" style="font-size: 0.7rem;">
                                         {{ t.technician_org or 'Phoenix Softech' }}
                                     </span>
@@ -446,12 +458,12 @@
     <div class="row g-4 mb-4">
         <!-- Technician Workload & Resolution Roster -->
         <div class="col-lg-6">
-            <div class="card card-enterprise p-4 h-100 bg-white shadow-sm">
+            <div class="card card-enterprise p-4 h-100 shadow-sm">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold text-dark mb-0">
+                    <h5 class="fw-bold text-body mb-0">
                         <i class="bi bi-person-workspace me-2 text-primary"></i> Technician Performance Roster
                     </h5>
-                    <span class="badge bg-light text-dark border">Workload Balance</span>
+                    <span class="badge glass-surface text-body border">Workload Balance</span>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
@@ -468,7 +480,7 @@
                             {% for tech in technician_workload %}
                                 <tr>
                                     <td>
-                                        <strong class="text-dark small d-block">{{ tech.full_name }}</strong>
+                                        <strong class="text-body small d-block">{{ tech.full_name }}</strong>
                                         <span class="text-muted" style="font-size: 0.75rem;">{{ tech.department or 'General' }}</span>
                                     </td>
                                     <td>
@@ -497,9 +509,9 @@
 
         <!-- Knowledge Base Effectiveness Report -->
         <div class="col-lg-6">
-            <div class="card card-enterprise p-4 h-100 bg-white shadow-sm">
+            <div class="card card-enterprise p-4 h-100 shadow-sm">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold text-dark mb-0">
+                    <h5 class="fw-bold text-body mb-0">
                         <i class="bi bi-journal-bookmark-fill me-2 text-success"></i> Knowledge Base Effectiveness Report
                     </h5>
                     <span class="badge bg-success-subtle text-success">RAG Grounding</span>
@@ -519,10 +531,10 @@
                             {% for kb in kb_performance %}
                                 <tr>
                                     <td>
-                                        <strong class="text-dark small d-block">{{ kb.title }}</strong>
+                                        <strong class="text-body small d-block">{{ kb.title }}</strong>
                                         <span class="text-muted font-monospace" style="font-size: 0.75rem;">{{ kb.kb_code }}</span>
                                     </td>
-                                    <td><span class="badge bg-light text-dark border small">{{ kb.category }}</span></td>
+                                    <td><span class="badge glass-badge border text-body small">{{ kb.category }}</span></td>
                                     <td class="text-center small">{{ kb.views_count }}</td>
                                     <td class="text-center">
                                         <span class="badge bg-success-subtle text-success border border-success-subtle">{{ kb.helpful_count }}</span>
@@ -539,9 +551,9 @@
     </div>
 
     <!-- Scikit-Learn Model Benchmark Metrics (Required by Unit Tests) -->
-    <div class="card card-enterprise p-4 bg-white shadow-sm mb-4">
+    <div class="card card-enterprise p-4 shadow-sm mb-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-bold text-dark mb-0">
+            <h5 class="fw-bold text-body mb-0">
                 <i class="bi bi-award-fill me-2 text-warning"></i> Trained Machine Learning Models Summary
             </h5>
             <span class="badge bg-primary-subtle text-primary">Word+Char TF-IDF &amp; LinearSVC</span>
@@ -578,7 +590,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="mt-3 p-3 bg-light rounded-3 border small text-muted">
+        <div class="mt-3 p-3 glass-surface rounded-3 border small text-muted">
             <i class="bi bi-info-circle text-primary me-1"></i> <strong>Audit Compliance:</strong> Every inference call from the employee chatbot or manual ticket creation form is recorded in the MySQL <code>ticket_predictions</code> audit table.
         </div>
     </div>
@@ -590,13 +602,13 @@
 <div class="modal fade" id="chatTranscriptModal" tabindex="-1" aria-labelledby="chatTranscriptModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content rounded-4 border-0 shadow">
-            <div class="modal-header border-bottom px-4 py-3 bg-light">
+            <div class="modal-header border-bottom px-4 py-3 bg-transparent">
                 <div class="d-flex align-items-center">
                     <div class="stat-icon bg-primary bg-opacity-10 text-primary me-2 rounded-circle" style="width: 38px; height: 38px;">
                         <i class="bi bi-chat-quote-fill"></i>
                     </div>
                     <div>
-                        <h5 class="modal-title fw-bold text-dark mb-0" id="chatTranscriptModalLabel">Employee Chat Complaint Transcript</h5>
+                        <h5 class="modal-title fw-bold text-body mb-0" id="chatTranscriptModalLabel">Employee Chat Complaint Transcript</h5>
                         <div class="small text-muted" id="modalSessionSubtitle">Session #...</div>
                     </div>
                 </div>
@@ -609,7 +621,7 @@
                 </div>
                 <div id="transcriptContent" style="display: none;">
                     <!-- Employee Metadata Header -->
-                    <div class="p-3 bg-light rounded-3 border mb-3 small">
+                    <div class="p-3 glass-surface rounded-3 border mb-3 small">
                         <div class="row g-2">
                             <div class="col-6"><strong>Employee:</strong> <span id="mEmployeeName">—</span> (<span id="mEmployeeDept">—</span>)</div>
                             <div class="col-6"><strong>Email:</strong> <span id="mEmployeeEmail">—</span></div>
@@ -622,7 +634,7 @@
                     <div class="vstack gap-3" id="messagesStream" style="max-height: 420px; overflow-y: auto; padding-right: 6px;"></div>
                 </div>
             </div>
-            <div class="modal-footer border-top px-4 py-2 bg-light">
+            <div class="modal-footer border-top px-4 py-2 bg-transparent">
                 <button type="button" class="btn btn-secondary btn-sm rounded-pill px-4" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
@@ -634,6 +646,25 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
+    // 0. Custom Date Picker Icon Trigger (opens native calendar popup)
+    document.querySelectorAll(".date-picker-trigger").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const targetId = btn.getAttribute("data-target");
+            const input = targetId ? document.getElementById(targetId) : null;
+            if (!input) return;
+            input.focus();
+            if (typeof input.showPicker === "function") {
+                try {
+                    input.showPicker();
+                } catch (e) {
+                    input.click();
+                }
+            } else {
+                input.click();
+            }
+        });
+    });
+
     // 1. Ticket Lifecycle Status Doughnut Chart
     const ctxStatus = document.getElementById("statusChart");
     if (ctxStatus) {
@@ -700,32 +731,50 @@ document.addEventListener("DOMContentLoaded", () => {
     const contentEl = document.getElementById("transcriptContent");
     const streamEl = document.getElementById("messagesStream");
 
+    const defaultLoadingHtml = `
+        <div class="spinner-border text-primary" role="status"></div>
+        <div class="small text-muted mt-2">Loading conversation history...</div>
+    `;
+
     document.querySelectorAll(".view-chat-btn").forEach(btn => {
         btn.addEventListener("click", async () => {
             const sessionId = btn.getAttribute("data-session-id");
             if (!sessionId || !bsModal) return;
 
             document.getElementById("modalSessionSubtitle").textContent = `Chat Session #${sessionId}`;
+            loadingEl.innerHTML = defaultLoadingHtml;
             loadingEl.style.display = "block";
             contentEl.style.display = "none";
             streamEl.innerHTML = "";
             bsModal.show();
 
             try {
-                const resp = await fetch(`{{ url_for('reports.index') }}/chat-session/${sessionId}`);
+                const transcriptUrl = "{{ url_for('reports.chat_session_transcript', session_id=0) }}".replace(/0$/, encodeURIComponent(sessionId));
+                const resp = await fetch(transcriptUrl, {
+                    method: "GET",
+                    credentials: "same-origin",
+                    headers: { "Accept": "application/json", "X-Requested-With": "XMLHttpRequest" }
+                });
+
+                const contentType = resp.headers.get("content-type") || "";
+                if (resp.redirected || !contentType.includes("application/json")) {
+                    loadingEl.innerHTML = '<div class="text-warning py-4"><i class="bi bi-shield-lock me-1"></i> Session expired or unauthorized. Please refresh the page and sign in again.</div>';
+                    return;
+                }
+
                 const data = await resp.json();
 
-                if (data.success && data.session) {
+                if (resp.ok && data.success && data.session) {
                     const s = data.session;
-                    document.getElementById("mEmployeeName").textContent = s.employee_name;
-                    document.getElementById("mEmployeeDept").textContent = s.employee_department;
-                    document.getElementById("mEmployeeEmail").textContent = s.employee_email;
-                    document.getElementById("mCreatedAt").textContent = s.created_at;
+                    document.getElementById("mEmployeeName").textContent = s.employee_name || "—";
+                    document.getElementById("mEmployeeDept").textContent = s.employee_department || "General";
+                    document.getElementById("mEmployeeEmail").textContent = s.employee_email || "—";
+                    document.getElementById("mCreatedAt").textContent = s.created_at || "—";
 
                     const statusBadge = s.resolution_status === 'RESOLVED'
                         ? '<span class="badge bg-success">Resolved by AI</span>'
                         : (s.resolution_status === 'ESCALATED'
-                            ? `<span class="badge bg-warning text-dark">Escalated (#${s.ticket_number || ''})</span>`
+                            ? `<span class="badge bg-warning text-dark">Escalated (#${escapeHtml(s.ticket_number || '')})</span>`
                             : '<span class="badge bg-danger">Unresolved</span>');
                     document.getElementById("mResolutionStatus").innerHTML = statusBadge;
 
@@ -734,13 +783,13 @@ document.addEventListener("DOMContentLoaded", () => {
                         s.messages.forEach(m => {
                             const isEmp = m.sender === 'EMPLOYEE';
                             const row = document.createElement("div");
-                            row.className = `p-3 rounded-3 border ${isEmp ? 'bg-primary-subtle text-dark ms-4' : 'bg-white me-4 shadow-sm'}`;
+                            row.className = `p-3 rounded-3 border ${isEmp ? 'bg-primary-subtle text-body ms-4' : 'glass-surface me-4 shadow-sm'}`;
                             row.innerHTML = `
                                 <div class="d-flex justify-content-between align-items-center mb-1">
                                     <strong class="small ${isEmp ? 'text-primary' : 'text-success'}">
-                                        <i class="bi bi-${isEmp ? 'person-fill' : 'robot'} me-1"></i> ${isEmp ? s.employee_name : 'Enterprise AI Assistant'}
+                                        <i class="bi bi-${isEmp ? 'person-fill' : 'robot'} me-1"></i> ${isEmp ? escapeHtml(s.employee_name) : 'Resolvix AI Assistant'}
                                     </strong>
-                                    <span class="text-muted" style="font-size: 0.7rem;">${m.created_at}</span>
+                                    <span class="text-muted" style="font-size: 0.7rem;">${escapeHtml(m.created_at)}</span>
                                 </div>
                                 <div class="small" style="white-space: pre-wrap; line-height: 1.5;">${escapeHtml(m.message)}</div>
                             `;
@@ -753,10 +802,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     loadingEl.style.display = "none";
                     contentEl.style.display = "block";
                 } else {
-                    loadingEl.innerHTML = `<div class="text-danger py-4">${data.error || 'Failed to load transcript.'}</div>`;
+                    loadingEl.innerHTML = `<div class="text-danger py-4">${escapeHtml(data.error || `Failed to load transcript (HTTP ${resp.status}).`)}</div>`;
                 }
             } catch (err) {
-                loadingEl.innerHTML = '<div class="text-danger py-4">Error connecting to server.</div>';
+                console.error("Transcript fetch error:", err);
+                loadingEl.innerHTML = `<div class="text-danger py-4">Unable to load transcript (${escapeHtml(err && err.message ? err.message : 'Network error')}).</div>`;
             }
         });
     });
@@ -770,19 +820,90 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 
+<!-- ========================================== -->
+<!-- MODAL: Print / Save PDF Report Details     -->
+<!-- ========================================== -->
+<div class="modal fade" id="printSavePdfModal" tabindex="-1" aria-labelledby="printSavePdfModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom bg-transparent">
+                <h5 class="modal-title fw-bold" id="printSavePdfModalLabel">
+                    <i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>Executive Performance Report &middot; PDF
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="d-flex align-items-center gap-3 p-3 rounded-3 glass-surface mb-3 border">
+                    <div class="stat-icon bg-danger bg-opacity-10 text-danger rounded-circle" style="width: 48px; height: 48px; font-size: 1.4rem;">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-body">Resolvix &middot; System Reports</div>
+                        <div class="small text-muted">File Format: <span class="badge bg-danger-subtle text-danger font-monospace">PDF Document (.pdf)</span></div>
+                    </div>
+                </div>
+
+                <div class="card card-enterprise p-3 mb-3 border small">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <span class="text-muted d-block">Scope / Period:</span>
+                            <strong class="text-body">{{ date_filter.label }}</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted d-block">Total Records:</span>
+                            <strong class="text-primary">{{ total_tickets }} Tickets / {{ total_chat_sessions }} Chats</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted d-block">AI Deflection Rate:</span>
+                            <strong class="text-success">{{ deflection_rate }}% Self-Served</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted d-block">ML Inferences:</span>
+                            <strong class="text-info">{{ total_predictions }} Audited Predictions</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="small text-muted mb-0">
+                    Retrieve live aggregated data and compile directly into a publication-grade PDF file, or format for your browser's Print-to-PDF engine:
+                </p>
+            </div>
+            <div class="modal-footer border-top bg-transparent d-flex flex-wrap gap-2 justify-content-between">
+                <button type="button" onclick="window.print()" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">
+                    <i class="bi bi-printer me-1"></i> Print / Browser PDF
+                </button>
+                <a href="{{ url_for('reports.export_pdf', period=date_filter.period, start_date=date_filter.start_str, end_date=date_filter.end_str) }}"
+                   class="btn btn-danger rounded-pill px-4 fw-semibold shadow-sm"
+                   id="downloadPdfDirectBtn">
+                    <i class="bi bi-file-earmark-arrow-down-fill me-1"></i> Download PDF File (.pdf)
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
 <style>
 @media print {
-    .no-print, .btn, .dropdown, #dateFilterForm, nav, footer {
+    .no-print, .btn, .dropdown, #dateFilterForm, nav, footer, #quickActionsFab {
         display: none !important;
     }
     body {
-        background-color: #fff !important;
-        color: #000 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
     }
-    .card {
-        border: 1px solid #ccc !important;
+    .card, .glass-surface, .stat-card {
+        border: 1px solid #d1d5db !important;
+        background: #ffffff !important;
         box-shadow: none !important;
         page-break-inside: avoid;
+    }
+    .text-white {
+        color: #000000 !important;
+    }
+    .badge {
+        border: 1px solid #9ca3af !important;
+        color: #000000 !important;
+        background: transparent !important;
     }
 }
 </style>

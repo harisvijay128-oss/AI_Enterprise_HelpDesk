@@ -19,6 +19,8 @@ from utils.security import (
     hash_password,
     verify_password,
     validate_password_strength,
+    sanitize_text,
+    check_rate_limit,
     check_login_rate_limit,
     record_failed_login,
     reset_login_attempts
@@ -76,7 +78,7 @@ def signin():
 
     cursor.execute(
         """
-        SELECT id, full_name, email, password_hash, role, status, email_verified
+        SELECT id, full_name, email, password_hash, role, department, profile_photo, status, email_verified
         FROM users
         WHERE email = %s
         LIMIT 1
@@ -124,6 +126,7 @@ def signin():
     session["email"] = user["email"]
     session["role"] = user["role"]
     session["department"] = user.get("department")
+    session["profile_photo"] = user.get("profile_photo")
 
     cursor.execute(
         """
@@ -152,11 +155,17 @@ def signup():
     if request.method == "GET":
         return render_template("auth/signup.html")
 
-    full_name = request.form.get("full_name", "").strip()
-    email = request.form.get("email", "").strip().lower()
+    ip = request.headers.get("X-Forwarded-For", request.remote_addr or "127.0.0.1").split(",")[0].strip()
+    allowed_signup, signup_wait = check_rate_limit("signup", ip, max_requests=10, window_seconds=60)
+    if not allowed_signup:
+        flash(f"Too many registration requests. Please try again in {signup_wait} seconds.", "danger")
+        return render_template("auth/signup.html"), 429
+
+    full_name = sanitize_text(request.form.get("full_name", ""), max_length=120)
+    email = sanitize_text(request.form.get("email", ""), max_length=150).lower()
     password = request.form.get("password", "")
     confirm_password = request.form.get("confirm_password", "")
-    department = request.form.get("department", "").strip()
+    department = sanitize_text(request.form.get("department", ""), max_length=100)
 
     # Field validations
     if not full_name:
@@ -249,10 +258,16 @@ def forgot_password():
     if request.method == "GET":
         return render_template("auth/forgot_password.html")
 
-    email = request.form.get("email", "").strip().lower()
+    email = sanitize_text(request.form.get("email", ""), max_length=150).lower()
     if not email or "@" not in email:
         flash("Please enter a valid corporate email address.", "danger")
         return render_template("auth/forgot_password.html")
+
+    ip = request.headers.get("X-Forwarded-For", request.remote_addr or "127.0.0.1").split(",")[0].strip()
+    allowed_fp, fp_wait = check_rate_limit("forgot_pw", f"{ip}:{email}", max_requests=5, window_seconds=60)
+    if not allowed_fp:
+        flash(f"Too many OTP requests. Please wait {fp_wait} seconds before trying again.", "danger")
+        return render_template("auth/forgot_password.html"), 429
 
     db = get_db()
     cursor = db.cursor()
@@ -316,10 +331,16 @@ def reset_password():
         email = request.args.get("email") or session.get("reset_email", "")
         return render_template("auth/reset_password.html", email=email)
 
-    email = request.form.get("email", "").strip().lower()
-    otp_code = request.form.get("otp", "").strip()
+    email = sanitize_text(request.form.get("email", ""), max_length=150).lower()
+    otp_code = sanitize_text(request.form.get("otp", ""), max_length=12)
     password = request.form.get("password", "")
     confirm_password = request.form.get("confirm_password", "")
+
+    ip = request.headers.get("X-Forwarded-For", request.remote_addr or "127.0.0.1").split(",")[0].strip()
+    allowed_reset, reset_wait = check_rate_limit("reset_otp", f"{ip}:{email}", max_requests=8, window_seconds=300)
+    if not allowed_reset:
+        flash(f"Too many verification attempts. Security cooldown active for {reset_wait} seconds.", "danger")
+        return render_template("auth/reset_password.html", email=email), 429
 
     if not email or not otp_code or not password:
         flash("All fields are required to reset your password.", "danger")
@@ -405,10 +426,16 @@ def reset_password():
 @auth_bp.route("/resend-otp", methods=["POST"])
 def resend_otp():
     """Resend a fresh 6-digit OTP code to the user's email."""
-    email = request.form.get("email", "").strip().lower()
+    email = sanitize_text(request.form.get("email", ""), max_length=150).lower()
     if not email:
         flash("Please specify an email address to resend OTP.", "danger")
         return redirect(url_for("auth.forgot_password"))
+
+    ip = request.headers.get("X-Forwarded-For", request.remote_addr or "127.0.0.1").split(",")[0].strip()
+    allowed_resend, resend_wait = check_rate_limit("resend_otp", f"{ip}:{email}", max_requests=5, window_seconds=60)
+    if not allowed_resend:
+        flash(f"Please wait {resend_wait} seconds before requesting another OTP.", "danger")
+        return redirect(url_for("auth.reset_password", email=email))
 
     db = get_db()
     cursor = db.cursor()

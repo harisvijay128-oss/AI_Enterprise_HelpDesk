@@ -60,7 +60,7 @@ CURRENT EMPLOYEE INPUT:
 CRITICAL CONVERSATIONAL INSTRUCTIONS:
 1. NATURAL CHIT-CHAT & GREETINGS:
    - If the employee sends a greeting (e.g. "hi", "hello", "hey", "good morning", "how are you"):
-     Respond warmly, naturally, and conversationally as a helpful IT colleague. Greet {employee_name} by name, introduce yourself as the enterprise AI Help Desk assistant, and ask how you can help with their computer, network, software, or account today. DO NOT assume they have a problem yet or offer unsolicited troubleshooting for a simple greeting!
+     Respond warmly, naturally, and conversationally as a helpful IT colleague. Greet {employee_name} by name, introduce yourself as Resolvix, the enterprise AI Help Desk assistant, and ask how you can help with their computer, network, software, or account today. DO NOT assume they have a problem yet or offer unsolicited troubleshooting for a simple greeting!
    - If the employee says "thanks", "thank you", "that worked", or expresses relief:
      Acknowledge politely and cheerily (e.g. "You're very welcome! I'm glad that helped. If you need anything else, feel free to ask!").
    - If the employee asks "who are you?", "what can you do?", or general questions:
@@ -123,7 +123,7 @@ def _generate_fallback_response(employee_name: str, user_message: str, rag_artic
     if any(re.match(p, msg_clean) for p in greeting_patterns) or msg_clean in ["hi", "hello", "hey", "hola"]:
         return (
             f"Hello {employee_name}! 👋\n\n"
-            f"I'm your Enterprise AI Help Desk Assistant. How can I assist you with your workplace technology today?\n\n"
+            f"I'm Resolvix, your Enterprise AI Help Desk Assistant. How can I assist you with your workplace technology today?\n\n"
             f"You can ask me about network connectivity, VPN authentication, printer problems, "
             f"Office 365 licensing, account password resets, or any hardware and software questions!"
         )
@@ -274,22 +274,120 @@ def _generate_fallback_response(employee_name: str, user_message: str, rag_artic
     )
 
 
-def summarize_complaint(messages: list[dict]) -> tuple[str, str]:
-    """Extract a concise ticket subject and description from chat messages."""
-    employee_texts = [
-        m.get("message", "")
-        for m in messages
-        if m.get("sender") == "EMPLOYEE"
-    ]
-    if not employee_texts:
-        return "Technical Support Request", "Employee requested technical assistance via AI Helpdesk."
+_CASUAL_EXACT_OR_PREFIX_PATTERNS = [
+    r"^(hi+|hello+|hey+|howdy|greetings|hola|yo|sup|vanakkam|namaste)(\s+(there|ai|bot|assistant|resolvix|team|sir|madam))?$",
+    r"^good\s*(morning|afternoon|evening|night|day)(\s+(there|ai|bot|assistant|resolvix))?$",
+    r"^how\s*(are|r)\s*(you|u)(\s+doing|\s+today)?$",
+    r"^(what'?s|what\s+is)\s+up$",
+    r"^(who\s+(are|r)\s+(you|u)|what\s+(is|are)\s+(your|ur)\s+name|what'?s\s+(your|ur)\s+name|what\s+can\s+(you|u)\s+do|tell\s+me\s+about\s+(yourself|you))$",
+    r"^(are\s+(you|u)\s+(a\s+)?(bot|ai|robot|human|real)|nice\s+to\s+meet\s+(you|u))$",
+    r"^(thanks|thank\s*(you|u)|thx|ty)(\s+(so\s+much|a\s+lot|very\s+much|for\s+(the\s+)?help))?$",
+    r"^(ok|okay|k|kk|alright|cool|great|awesome|nice|good|fine|got\s+it|understood|noted|sure|yes|no|nope|yep|yeah)$",
+    r"^(bye+|goodbye|see\s+(you|ya|u)|cya|take\s+care|have\s+a\s+(good|great|nice)\s+day)$",
+    r"^(it\s+worked|resolved|fixed|problem\s+solved|never\s*mind|nothing|test|testing|ping|lol|haha+)$",
+]
 
-    first_query = employee_texts[0].strip()
-    full_description = "\n\n".join(
-        f"- {text.strip()}" for text in employee_texts
+_TICKET_COMMAND_PATTERN = re.compile(
+    r"^(please\s+)?(can\s+you\s+|could\s+you\s+|i\s+want\s+to\s+|i\s+need\s+to\s+)?"
+    r"(create|open|raise|make|submit|file|log|generate|escalate)\s+"
+    r"(a\s+|an\s+|this\s+|to\s+)?(support\s+)?(ticket|complaint)"
+    r"(\s+(for\s+this|for\s+me|now|please))?$",
+    re.IGNORECASE,
+)
+
+_IT_ISSUE_KEYWORDS = {
+    "vpn", "wifi", "wi-fi", "network", "internet", "lan", "dns", "proxy", "firewall",
+    "printer", "print", "scanner", "laptop", "desktop", "pc", "computer", "monitor",
+    "screen", "display", "keyboard", "mouse", "battery", "charger", "hardware", "usb",
+    "outlook", "teams", "excel", "word", "powerpoint", "office", "365", "onedrive",
+    "sharepoint", "software", "app", "application", "browser", "chrome", "edge", "zoom",
+    "password", "login", "log in", "signin", "sign in", "locked", "lockout", "mfa",
+    "otp", "2fa", "account", "access", "permission", "admin", "install", "update",
+    "email", "mail", "slow", "hang", "freeze", "frozen", "crash", "crashed", "error",
+    "bug", "issue", "problem", "broken", "fail", "failed", "failing", "down", "outage",
+    "disconnect", "disconnected", "unable", "cannot", "can't", "cant", "not working",
+    "doesn't work", "doesnt work", "won't open", "wont open", "bsod", "blue screen",
+    "billing", "invoice", "payment", "payroll", "salary", "hr", "server", "database",
+    "disk", "storage", "memory", "ram", "cpu", "audio", "mic", "camera", "headset",
+}
+
+
+def is_ticket_creation_request(text: str) -> bool:
+    """Return True if the message is asking to create/escalate a ticket."""
+    if not text:
+        return False
+    cleaned = re.sub(r"\s+", " ", text.strip()).strip(" !.,?~")
+    if _TICKET_COMMAND_PATTERN.match(cleaned):
+        return True
+    lower = cleaned.lower()
+    return any(
+        phrase in lower
+        for phrase in [
+            "create a ticket",
+            "create ticket",
+            "raise a ticket",
+            "raise ticket",
+            "open a ticket",
+            "open ticket",
+            "make a ticket",
+            "submit a ticket",
+            "escalate to ticket",
+            "file a ticket",
+        ]
     )
 
-    # Simple subject extractor: first sentence or first 60 chars
+
+def is_genuine_complaint(text: str) -> bool:
+    """Determine whether a single employee message describes a real IT/workplace complaint."""
+    if not text or not isinstance(text, str):
+        return False
+
+    cleaned = re.sub(r"\s+", " ", text.strip().lower()).strip(" !.,?~")
+    if not cleaned:
+        return False
+
+    if any(re.match(p, cleaned, re.IGNORECASE) for p in _CASUAL_EXACT_OR_PREFIX_PATTERNS):
+        return False
+
+    if _TICKET_COMMAND_PATTERN.match(cleaned):
+        return False
+
+    # If the user asks to create a ticket *and* doesn't include any actual issue keywords or detail
+    if is_ticket_creation_request(cleaned) and not any(kw in cleaned for kw in _IT_ISSUE_KEYWORDS):
+        return False
+
+    # Short 1-2 word messages are only complaints if they contain a known IT/problem keyword
+    words = [w for w in re.findall(r"[a-z0-9'-]+", cleaned) if len(w) > 1]
+    if len(words) <= 2:
+        return any(kw in cleaned for kw in _IT_ISSUE_KEYWORDS)
+
+    return True
+
+
+def has_genuine_complaint(messages: list[dict]) -> bool:
+    """Return True if the conversation contains at least one genuine employee complaint."""
+    for m in messages or []:
+        if m.get("sender") == "EMPLOYEE" and is_genuine_complaint(m.get("message", "")):
+            return True
+    return False
+
+
+def summarize_complaint(messages: list[dict]) -> tuple[str, str]:
+    """Extract a concise ticket subject and description from genuine complaint messages."""
+    all_employee_texts = [
+        m.get("message", "").strip()
+        for m in messages
+        if m.get("sender") == "EMPLOYEE" and m.get("message", "").strip()
+    ]
+    complaint_texts = [t for t in all_employee_texts if is_genuine_complaint(t)]
+
+    if not complaint_texts:
+        return "Technical Support Request", "Employee requested technical assistance via AI Helpdesk."
+
+    first_query = complaint_texts[0]
+    full_description = "\n\n".join(f"- {text}" for text in complaint_texts)
+
+    # Simple subject extractor: first sentence or first 70 chars
     first_line = first_query.split("\n")[0].strip()
     if len(first_line) > 70:
         subject = first_line[:67] + "..."

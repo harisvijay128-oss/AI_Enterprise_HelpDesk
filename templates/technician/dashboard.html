@@ -1,71 +1,70 @@
 {% extends "base.html" %}
 
-{% block title %}Technician Dashboard | Phoenix Softech Help Desk{% endblock %}
+{% block title %}Technician Dashboard | Resolvix{% endblock %}
 {% block body_class %}bg-technician-page{% endblock %}
 
 {% block content %}
 <div class="py-3">
     <!-- Header -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+    <div class="glass-flex-between mb-4 pb-2 border-bottom">
         <div>
-            <span class="badge bg-primary-subtle text-primary fw-semibold px-2 py-1 mb-1">
-                <i class="bi bi-tools me-1"></i> Technician Operations Desk
-            </span>
-            <h2 class="fw-bold text-dark mb-1">Welcome, {{ session.get('full_name') }}</h2>
-            <p class="text-muted small mb-0">Manage your active workload, diagnose technical issues, and claim unassigned tickets in your department (<strong>{{ department }}</strong>).</p>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="badge bg-primary-subtle text-primary fw-semibold px-2 py-1">
+                    <i class="bi bi-tools me-1"></i> Technician Operations Desk
+                </span>
+                <span class="live-pulse-badge">
+                    <span class="live-pulse-dot"></span> Desk Active
+                </span>
+            </div>
+            <h2 class="fw-bold text-body mb-1">Welcome, {{ session.get('full_name') }}</h2>
+            <p class="text-muted small mb-0 smart-width-prose">Manage your active workload, diagnose technical issues, and claim unassigned tickets in your department (<strong>{{ department }}</strong>).</p>
         </div>
-        <div class="mt-3 mt-md-0">
+        <div class="mt-2 mt-md-0">
             <a href="{{ url_for('technician.tickets') }}" class="btn btn-primary rounded-pill px-4 shadow-sm fw-semibold">
                 <i class="bi bi-inbox-fill me-1"></i> View All Assigned Tickets
             </a>
         </div>
     </div>
 
-    <!-- Operational KPI Stat Cards -->
-    <div class="row g-3 mb-4">
-        <div class="col-sm-6 col-lg-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="metric-label">Active Workload</div>
-                        <div class="metric-value text-warning mt-1">{{ active_count }}</div>
-                        <span class="small text-muted">Currently undergoing resolution</span>
-                    </div>
-                    <div class="stat-icon bg-warning bg-opacity-10 text-warning">
-                        <i class="bi bi-tools"></i>
-                    </div>
+    <!-- Operational KPI Stat Cards (Auto-Fit Grid) -->
+    <div class="glass-auto-grid mb-4">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="metric-label">Active Workload</div>
+                    <div class="metric-value text-warning mt-1" data-countup="{{ active_count }}">{{ active_count }}</div>
+                    <span class="small text-muted">Currently undergoing resolution</span>
+                </div>
+                <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                    <i class="bi bi-tools"></i>
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-lg-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="metric-label">Pending Acceptance</div>
-                        <div class="metric-value text-primary mt-1">
-                            {{ tickets|selectattr('status', 'in', ['PENDING', 'REOPENED'])|list|length }}
-                        </div>
-                        <span class="small text-muted">Requires acceptance or rejection</span>
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="metric-label">Pending Acceptance</div>
+                    <div class="metric-value text-primary mt-1">
+                        {{ tickets|selectattr('status', 'in', ['PENDING', 'REOPENED'])|list|length }}
                     </div>
-                    <div class="stat-icon bg-primary bg-opacity-10 text-primary">
-                        <i class="bi bi-bell-fill"></i>
-                    </div>
+                    <span class="small text-muted">Requires acceptance or rejection</span>
+                </div>
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                    <i class="bi bi-bell-fill"></i>
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-lg-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="metric-label">Resolved Recently</div>
-                        <div class="metric-value text-success mt-1">
-                            {{ tickets|selectattr('status', 'in', ['RESOLVED', 'CLOSED'])|list|length }}
-                        </div>
-                        <span class="small text-muted">Successfully closed out</span>
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="metric-label">Resolved Recently</div>
+                    <div class="metric-value text-success mt-1">
+                        {{ tickets|selectattr('status', 'in', ['RESOLVED', 'CLOSED'])|list|length }}
                     </div>
-                    <div class="stat-icon bg-success bg-opacity-10 text-success">
-                        <i class="bi bi-check2-circle"></i>
-                    </div>
+                    <span class="small text-muted">Successfully closed out</span>
+                </div>
+                <div class="stat-icon bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-check2-circle"></i>
                 </div>
             </div>
         </div>
@@ -73,9 +72,14 @@
 
     <!-- Active Assigned Tickets Queue -->
     <div class="card card-enterprise overflow-hidden mb-4">
-        <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center">
+        <div class="card-header bg-transparent py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h5 class="fw-bold mb-0"><i class="bi bi-list-task me-2 text-primary"></i> Current Active Assignments</h5>
-            <span class="badge bg-secondary-subtle text-secondary">{{ tickets|length }} assigned tickets</span>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <input type="search" class="form-control form-control-sm rounded-pill dashboard-quick-search"
+                       placeholder="Filter assignments..." aria-label="Filter assigned tickets"
+                       data-filter-target=".tech-ticket-item">
+                <span class="badge bg-secondary-subtle text-secondary">{{ tickets|length }} assigned tickets</span>
+            </div>
         </div>
 
         {% if tickets %}
@@ -96,14 +100,14 @@
                     </thead>
                     <tbody>
                         {% for t in tickets %}
-                            <tr class="click-row" data-href="{{ url_for('technician.ticket_detail', ticket_id=t.id) }}">
+                            <tr class="click-row tech-ticket-item" data-href="{{ url_for('technician.ticket_detail', ticket_id=t.id) }}">
                                 <td class="ps-4 fw-bold font-monospace text-primary">{{ t.ticket_number }}</td>
-                                <td><span class="fw-semibold text-dark">{{ t.subject }}</span></td>
+                                <td><span class="fw-semibold text-body">{{ t.subject }}</span></td>
                                 <td>
-                                    <div class="small fw-semibold text-dark">{{ t.employee_name }}</div>
+                                    <div class="small fw-semibold text-body">{{ t.employee_name }}</div>
                                     <div class="small text-muted" style="font-size: 0.75rem;">{{ t.employee_email }}</div>
                                 </td>
-                                <td><span class="badge bg-light text-dark border">{{ t.queue or 'General' }}</span></td>
+                                <td><span class="badge glass-badge border text-body">{{ t.queue or 'General' }}</span></td>
                                 <td><span class="badge priority-{{ t.priority|lower }}">{{ t.priority or 'Medium' }}</span></td>
                                 <td><span class="badge status-{{ t.status|lower }}"><span class="status-dot"></span>{{ t.status.replace('_', ' ') }}</span></td>
                                 <td class="small text-muted">{{ t.updated_at.strftime('%b %d, %H:%M') }}</td>
@@ -121,15 +125,15 @@
             <!-- Mobile Card View -->
             <div class="d-md-none p-3">
                 {% for t in tickets %}
-                    <div class="mobile-ticket-card card p-3 mb-3 border shadow-sm rounded-3">
+                    <div class="mobile-ticket-card tech-ticket-item card p-3 mb-3 border shadow-sm rounded-3">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="font-monospace text-primary fw-bold">{{ t.ticket_number }}</span>
                             <span class="badge status-{{ t.status|lower }}"><span class="status-dot"></span>{{ t.status.replace('_', ' ') }}</span>
                         </div>
-                        <h6 class="fw-bold text-dark mb-1">{{ t.subject }}</h6>
+                        <h6 class="fw-bold text-body mb-1">{{ t.subject }}</h6>
                         <div class="small text-muted mb-2">Employee: {{ t.employee_name }}</div>
                         <div class="d-flex flex-wrap gap-2 mb-3">
-                            <span class="badge bg-light text-dark border">{{ t.queue or 'General' }}</span>
+                            <span class="badge glass-badge border text-body">{{ t.queue or 'General' }}</span>
                             <span class="badge priority-{{ t.priority|lower }}">{{ t.priority or 'Medium' }}</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
@@ -151,7 +155,7 @@
 
     <!-- Unassigned Department Queue (Self-Service Dispatch) -->
     <div class="card card-enterprise overflow-hidden">
-        <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center">
+        <div class="card-header bg-transparent py-3 px-4 d-flex justify-content-between align-items-center">
             <div>
                 <h5 class="fw-bold mb-0"><i class="bi bi-collection-play me-2 text-warning"></i> Unassigned in Your Queue ({{ department }})</h5>
                 <small class="text-muted">Tickets routed by ML awaiting technician acceptance</small>
@@ -178,12 +182,12 @@
                         {% for t in unassigned_tickets %}
                             <tr>
                                 <td class="ps-4 fw-bold font-monospace text-primary">{{ t.ticket_number }}</td>
-                                <td><span class="fw-semibold text-dark">{{ t.subject }}</span></td>
+                                <td><span class="fw-semibold text-body">{{ t.subject }}</span></td>
                                 <td>
-                                    <div class="small fw-semibold text-dark">{{ t.employee_name }}</div>
+                                    <div class="small fw-semibold text-body">{{ t.employee_name }}</div>
                                     <div class="small text-muted" style="font-size: 0.75rem;">{{ t.employee_email }}</div>
                                 </td>
-                                <td><span class="badge bg-light text-dark border">{{ t.queue or 'General' }}</span></td>
+                                <td><span class="badge glass-badge border text-body">{{ t.queue or 'General' }}</span></td>
                                 <td><span class="badge priority-{{ t.priority|lower }}">{{ t.priority or 'Medium' }}</span></td>
                                 <td class="small text-muted">{{ t.created_at.strftime('%b %d, %H:%M') }}</td>
                                 <td class="text-end pe-4">
@@ -208,7 +212,7 @@
                             <span class="font-monospace text-primary fw-bold">{{ t.ticket_number }}</span>
                             <span class="badge priority-{{ t.priority|lower }}">{{ t.priority or 'Medium' }}</span>
                         </div>
-                        <h6 class="fw-bold text-dark mb-1">{{ t.subject }}</h6>
+                        <h6 class="fw-bold text-body mb-1">{{ t.subject }}</h6>
                         <div class="small text-muted mb-2">By: {{ t.employee_name }}</div>
                         <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                             <span class="text-muted small">{{ t.created_at.strftime('%b %d, %H:%M') }}</span>

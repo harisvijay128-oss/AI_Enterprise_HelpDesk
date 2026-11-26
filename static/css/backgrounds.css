@@ -1,45 +1,79 @@
 /* ============================================================
    PHOENIX SOFTECH - ENTERPRISE BACKGROUND IMAGERY SYSTEM
    AI + Enterprise IT Support + Machine Learning + Security
-   Responsive | Accessible (WCAG AAA) | Optimized WebP & Fallbacks
+   True Glassmorphism | Vivid Backdrop Images | Dual-Theme
    ============================================================ */
 
 /* ------------------------------------------------------------
+   0. GLOBAL DEFAULT BODY BACKGROUND IMAGE (Landing & All Pages)
+   Ensures NO page ever falls back to a plain solid light/dark screen
+   ------------------------------------------------------------ */
+body {
+    background-color: #dbeafe !important;
+    background-image:
+        radial-gradient(ellipse at 12% 10%, rgba(56, 189, 248, 0.16) 0%, transparent 45rem),
+        radial-gradient(ellipse at 88% 85%, rgba(129, 140, 248, 0.16) 0%, transparent 45rem),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.10) 0%, rgba(224, 242, 254, 0.16) 100%),
+        url("../images/light-glass-bg.jpg") !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+}
+
+html[data-theme="dark"] body {
+    background-color: #060d1f !important;
+    background-image:
+        radial-gradient(ellipse at 15% 10%, rgba(59, 130, 246, 0.22) 0%, transparent 45rem),
+        radial-gradient(ellipse at 85% 85%, rgba(6, 182, 212, 0.18) 0%, transparent 45rem),
+        linear-gradient(160deg, rgba(6, 13, 31, 0.28) 0%, rgba(10, 18, 42, 0.36) 100%),
+        url("../images/hero-ai.webp") !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+}
+
+.no-webp html[data-theme="dark"] body {
+    background-image:
+        radial-gradient(ellipse at 15% 10%, rgba(59, 130, 246, 0.22) 0%, transparent 45rem),
+        radial-gradient(ellipse at 85% 85%, rgba(6, 182, 212, 0.18) 0%, transparent 45rem),
+        linear-gradient(160deg, rgba(6, 13, 31, 0.28) 0%, rgba(10, 18, 42, 0.36) 100%),
+        url("../images/hero-ai.jpg") !important;
+}
+
+/* ------------------------------------------------------------
    1. LANDING PAGE HERO BANNER
-   Strongest visual AI identity with deep navy gradient overlay
+   Translucent dark-glass showcase over vivid AI network backdrop
    ------------------------------------------------------------ */
 .hero-landing-banner {
     position: relative;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
     overflow: hidden;
     color: #ffffff;
-    box-shadow: 0 16px 36px -10px rgba(15, 23, 42, 0.4);
-    background-color: #071226;
+    box-shadow: 0 24px 56px -12px rgba(15, 23, 42, 0.35);
+    background-color: rgba(10, 20, 48, 0.42);
     background-image:
-        linear-gradient(
-            135deg,
-            rgba(7, 18, 38, 0.88) 0%,
-            rgba(15, 23, 42, 0.84) 50%,
-            rgba(11, 27, 61, 0.90) 100%
-        ),
+        radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.22) 0%, transparent 45%),
+        radial-gradient(ellipse at 20% 80%, rgba(99, 102, 241, 0.22) 0%, transparent 45%),
+        linear-gradient(135deg, rgba(7, 18, 38, 0.48) 0%, rgba(15, 23, 42, 0.40) 50%, rgba(11, 27, 61, 0.52) 100%),
         url("../images/hero-ai.webp");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
     padding: 3.5rem 2.5rem;
     margin-bottom: 2rem;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-top: 1px solid rgba(255, 255, 255, 0.40);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
 }
 
-/* Fallback for browsers without WebP support */
 .no-webp .hero-landing-banner {
     background-image:
-        linear-gradient(
-            135deg,
-            rgba(7, 18, 38, 0.88) 0%,
-            rgba(15, 23, 42, 0.84) 50%,
-            rgba(11, 27, 61, 0.90) 100%
-        ),
+        radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.22) 0%, transparent 45%),
+        radial-gradient(ellipse at 20% 80%, rgba(99, 102, 241, 0.22) 0%, transparent 45%),
+        linear-gradient(135deg, rgba(7, 18, 38, 0.48) 0%, rgba(15, 23, 42, 0.40) 50%, rgba(11, 27, 61, 0.52) 100%),
         url("../images/hero-ai.jpg");
 }
 
@@ -50,23 +84,21 @@
 }
 
 .hero-landing-banner .hero-lead {
-    color: #cbd5e1;
+    color: #e2e8f0;
     font-size: 1.15rem;
     line-height: 1.65;
 }
 
 /* ------------------------------------------------------------
    2. AUTHENTICATION PAGES (Login, Register, Password Recovery)
-   Professional dark technology theme, form remains focus
+   Vivid background image visible behind frosted glass auth card
    ------------------------------------------------------------ */
 body.bg-auth-page {
     background-color: #071226 !important;
     background-image:
-        linear-gradient(
-            145deg,
-            rgba(7, 18, 38, 0.88) 0%,
-            rgba(15, 23, 42, 0.92) 100%
-        ),
+        radial-gradient(ellipse at 15% 15%, rgba(99, 102, 241, 0.22) 0%, transparent 45rem),
+        radial-gradient(ellipse at 85% 85%, rgba(6, 182, 212, 0.20) 0%, transparent 40rem),
+        linear-gradient(145deg, rgba(7, 18, 38, 0.24) 0%, rgba(15, 23, 42, 0.34) 100%),
         url("../images/auth-tech.webp") !important;
     background-size: cover !important;
     background-position: center !important;
@@ -76,200 +108,219 @@ body.bg-auth-page {
 
 .no-webp body.bg-auth-page {
     background-image:
-        linear-gradient(
-            145deg,
-            rgba(7, 18, 38, 0.88) 0%,
-            rgba(15, 23, 42, 0.92) 100%
-        ),
+        radial-gradient(ellipse at 15% 15%, rgba(99, 102, 241, 0.22) 0%, transparent 45rem),
+        radial-gradient(ellipse at 85% 85%, rgba(6, 182, 212, 0.20) 0%, transparent 40rem),
+        linear-gradient(145deg, rgba(7, 18, 38, 0.24) 0%, rgba(15, 23, 42, 0.34) 100%),
         url("../images/auth-tech.jpg") !important;
 }
 
+html[data-theme="light"] body.bg-auth-page {
+    background-color: #dbeafe !important;
+    background-image:
+        radial-gradient(ellipse at 15% 15%, rgba(56, 189, 248, 0.18) 0%, transparent 45rem),
+        radial-gradient(ellipse at 85% 85%, rgba(165, 180, 252, 0.20) 0%, transparent 40rem),
+        linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(224, 242, 254, 0.15) 100%),
+        url("../images/light-glass-bg.jpg") !important;
+}
+
 .auth-card-enterprise {
-    background: rgba(255, 255, 255, 0.96) !important;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.5) !important;
-    box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.35) !important;
+    background: var(--glass-card) !important;
+    backdrop-filter: blur(24px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-top: 1px solid var(--glass-border-highlight) !important;
+    box-shadow: 0 24px 64px -10px rgba(0, 0, 0, 0.35) !important;
+    border-radius: var(--radius-xl) !important;
 }
 
 /* ------------------------------------------------------------
    3. EMPLOYEE DASHBOARD
-   Soft, welcoming, very subtle cloud technology background
    ------------------------------------------------------------ */
 body.bg-employee-page {
-    background-color: var(--bg-page) !important;
+    background-color: #dbeafe !important;
     background-image:
-        linear-gradient(
-            180deg,
-            rgba(248, 250, 252, 0.94) 0%,
-            rgba(248, 250, 252, 0.97) 100%
-        ),
-        url("../images/dashboard-network.webp") !important;
+        radial-gradient(ellipse at 10% 0%, rgba(56, 189, 248, 0.16) 0%, transparent 45rem),
+        radial-gradient(ellipse at 90% 15%, rgba(129, 140, 248, 0.16) 0%, transparent 40rem),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(224, 242, 254, 0.16) 100%),
+        url("../images/light-glass-bg.jpg") !important;
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
     background-repeat: no-repeat !important;
 }
 
-.no-webp body.bg-employee-page {
+html[data-theme="dark"] body.bg-employee-page {
+    background-color: #070d1e !important;
     background-image:
-        linear-gradient(
-            180deg,
-            rgba(248, 250, 252, 0.94) 0%,
-            rgba(248, 250, 252, 0.97) 100%
-        ),
+        radial-gradient(ellipse at 15% 0%, rgba(99, 102, 241, 0.20) 0%, transparent 45rem),
+        radial-gradient(ellipse at 85% 20%, rgba(6, 182, 212, 0.18) 0%, transparent 40rem),
+        linear-gradient(180deg, rgba(7, 13, 30, 0.25) 0%, rgba(15, 23, 42, 0.35) 100%),
+        url("../images/dashboard-network.webp") !important;
+}
+
+.no-webp html[data-theme="dark"] body.bg-employee-page {
+    background-image:
+        radial-gradient(ellipse at 15% 0%, rgba(99, 102, 241, 0.20) 0%, transparent 45rem),
+        radial-gradient(ellipse at 85% 20%, rgba(6, 182, 212, 0.18) 0%, transparent 40rem),
+        linear-gradient(180deg, rgba(7, 13, 30, 0.25) 0%, rgba(15, 23, 42, 0.35) 100%),
         url("../images/dashboard-network.jpg") !important;
 }
 
 /* ------------------------------------------------------------
    4. AI CHATBOT INTERACTION VIEWPORT
-   Abstract AI neural network ambient background behind chat
    ------------------------------------------------------------ */
 .chat-card.bg-chatbot-card {
-    background-color: #ffffff;
+    background: var(--glass-card) !important;
+    backdrop-filter: blur(22px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
     position: relative;
     overflow: hidden;
+    border: 1px solid var(--glass-border);
 }
 
 .chat-messages.bg-chatbot-surface {
-    background-color: #f8fafc;
-    background-image:
-        linear-gradient(
-            180deg,
-            rgba(248, 250, 252, 0.92) 0%,
-            rgba(248, 250, 252, 0.96) 100%
-        ),
-        url("../images/chatbot-ai.webp");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    background: rgba(255, 255, 255, 0.14) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
-.no-webp .chat-messages.bg-chatbot-surface {
-    background-image:
-        linear-gradient(
-            180deg,
-            rgba(248, 250, 252, 0.92) 0%,
-            rgba(248, 250, 252, 0.96) 100%
-        ),
-        url("../images/chatbot-ai.jpg");
+html[data-theme="dark"] .chat-messages.bg-chatbot-surface {
+    background: rgba(10, 15, 40, 0.26) !important;
 }
 
-/* Chat bubble clarity & subtle glass treatment */
 .bubble-assistant {
-    background: rgba(255, 255, 255, 0.96) !important;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(226, 232, 240, 0.9) !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+    background: var(--glass-card) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border) !important;
+    border-top: 1px solid var(--glass-border-highlight) !important;
+    box-shadow: var(--shadow-soft-sm) !important;
 }
 
 /* ------------------------------------------------------------
    5. TECHNICIAN DASHBOARD
-   Subtle IT infrastructure & hardware engineering background
    ------------------------------------------------------------ */
 body.bg-technician-page {
-    background-color: var(--bg-page) !important;
+    background-color: #d1fae5 !important;
     background-image:
-        linear-gradient(
-            180deg,
-            rgba(248, 250, 252, 0.93) 0%,
-            rgba(248, 250, 252, 0.96) 100%
-        ),
-        url("../images/technician-it.webp") !important;
+        radial-gradient(ellipse at 15% 5%, rgba(52, 211, 153, 0.18) 0%, transparent 45rem),
+        radial-gradient(ellipse at 85% 20%, rgba(56, 189, 248, 0.16) 0%, transparent 40rem),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(236, 253, 245, 0.16) 100%),
+        url("../images/light-glass-bg.jpg") !important;
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
     background-repeat: no-repeat !important;
 }
 
-.no-webp body.bg-technician-page {
+html[data-theme="dark"] body.bg-technician-page {
+    background-color: #061a14 !important;
     background-image:
-        linear-gradient(
-            180deg,
-            rgba(248, 250, 252, 0.93) 0%,
-            rgba(248, 250, 252, 0.96) 100%
-        ),
+        radial-gradient(ellipse at 15% 0%, rgba(16, 185, 129, 0.20) 0%, transparent 45rem),
+        radial-gradient(ellipse at 85% 20%, rgba(6, 182, 212, 0.16) 0%, transparent 40rem),
+        linear-gradient(180deg, rgba(6, 26, 20, 0.26) 0%, rgba(7, 13, 30, 0.36) 100%),
+        url("../images/technician-it.webp") !important;
+}
+
+.no-webp html[data-theme="dark"] body.bg-technician-page {
+    background-image:
+        radial-gradient(ellipse at 15% 0%, rgba(16, 185, 129, 0.20) 0%, transparent 45rem),
+        radial-gradient(ellipse at 85% 20%, rgba(6, 182, 212, 0.16) 0%, transparent 40rem),
+        linear-gradient(180deg, rgba(6, 26, 20, 0.26) 0%, rgba(7, 13, 30, 0.36) 100%),
         url("../images/technician-it.jpg") !important;
 }
 
 /* ------------------------------------------------------------
    6. ADMIN DASHBOARD & EXECUTIVE REPORTS
-   Subtle enterprise data mesh & analytics intelligence backdrop
    ------------------------------------------------------------ */
 body.bg-admin-page {
-    background-color: var(--bg-page) !important;
+    background-color: #ede9fe !important;
     background-image:
-        linear-gradient(
-            180deg,
-            rgba(248, 250, 252, 0.93) 0%,
-            rgba(248, 250, 252, 0.97) 100%
-        ),
-        url("../images/admin-data.webp") !important;
+        radial-gradient(ellipse at 12% 0%, rgba(167, 139, 250, 0.18) 0%, transparent 45rem),
+        radial-gradient(ellipse at 88% 18%, rgba(96, 165, 250, 0.16) 0%, transparent 40rem),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(245, 243, 255, 0.16) 100%),
+        url("../images/light-glass-bg.jpg") !important;
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
     background-repeat: no-repeat !important;
 }
 
-.no-webp body.bg-admin-page {
+html[data-theme="dark"] body.bg-admin-page {
+    background-color: #0b071e !important;
     background-image:
-        linear-gradient(
-            180deg,
-            rgba(248, 250, 252, 0.93) 0%,
-            rgba(248, 250, 252, 0.97) 100%
-        ),
+        radial-gradient(ellipse at 15% 0%, rgba(139, 92, 246, 0.22) 0%, transparent 45rem),
+        radial-gradient(ellipse at 85% 20%, rgba(99, 102, 241, 0.18) 0%, transparent 40rem),
+        linear-gradient(180deg, rgba(11, 7, 30, 0.26) 0%, rgba(7, 13, 30, 0.36) 100%),
+        url("../images/admin-data.webp") !important;
+}
+
+.no-webp html[data-theme="dark"] body.bg-admin-page {
+    background-image:
+        radial-gradient(ellipse at 15% 0%, rgba(139, 92, 246, 0.22) 0%, transparent 45rem),
+        radial-gradient(ellipse at 85% 20%, rgba(99, 102, 241, 0.18) 0%, transparent 40rem),
+        linear-gradient(180deg, rgba(11, 7, 30, 0.26) 0%, rgba(7, 13, 30, 0.36) 100%),
         url("../images/admin-data.jpg") !important;
 }
 
 /* ------------------------------------------------------------
    7. TICKETS & INVENTORY PAGES
-   Minimal vector network pattern prioritizing data readability
    ------------------------------------------------------------ */
 body.bg-tickets-page {
-    background-color: var(--bg-page) !important;
+    background-color: #dbeafe !important;
     background-image:
-        linear-gradient(
-            180deg,
-            rgba(248, 250, 252, 0.96) 0%,
-            rgba(248, 250, 252, 0.98) 100%
-        ),
-        url("../images/abstract-network.svg") !important;
-    background-repeat: repeat !important;
-    background-size: 80px 80px !important;
+        radial-gradient(ellipse at 10% 0%, rgba(56, 189, 248, 0.16) 0%, transparent 45rem),
+        radial-gradient(ellipse at 90% 15%, rgba(129, 140, 248, 0.16) 0%, transparent 40rem),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(240, 247, 255, 0.16) 100%),
+        url("../images/light-glass-bg.jpg") !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+}
+
+html[data-theme="dark"] body.bg-tickets-page {
+    background-color: #070d1e !important;
+    background-image:
+        radial-gradient(ellipse at 15% 0%, rgba(99, 102, 241, 0.20) 0%, transparent 45rem),
+        radial-gradient(ellipse at 85% 85%, rgba(6, 182, 212, 0.18) 0%, transparent 45rem),
+        linear-gradient(180deg, rgba(7, 13, 30, 0.26) 0%, rgba(15, 23, 42, 0.36) 100%),
+        url("../images/dashboard-network.webp") !important;
 }
 
 /* ------------------------------------------------------------
    8. GLASS & SUBTLE TRANSLUCENCY UTILITIES
-   Used selectively for high-level cards
    ------------------------------------------------------------ */
 .glass-panel-dark {
-    background: rgba(15, 23, 42, 0.78);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(12, 18, 42, 0.36) !important;
+    backdrop-filter: blur(22px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(190%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.20) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.34) !important;
     border-radius: var(--radius-lg);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);
+    box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.40);
 }
 
 .glass-panel-light {
-    background: rgba(255, 255, 255, 0.88);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.26) !important;
+    backdrop-filter: blur(22px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.50) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.78) !important;
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
+    box-shadow: 0 12px 32px rgba(31, 38, 135, 0.10);
 }
 
 /* ------------------------------------------------------------
    9. MOBILE PERFORMANCE & VIEWPORT ADAPTATIONS
    ------------------------------------------------------------ */
 @media (max-width: 768px) {
-    /* Avoid fixed background repaint lag on mobile devices */
+    body,
     body.bg-auth-page,
     body.bg-employee-page,
     body.bg-technician-page,
-    body.bg-admin-page {
+    body.bg-admin-page,
+    body.bg-tickets-page {
         background-attachment: scroll !important;
     }
 
@@ -283,11 +334,13 @@ body.bg-tickets-page {
    10. REDUCED MOTION SUPPORT (WCAG)
    ------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
+    body,
     .hero-landing-banner,
     body.bg-auth-page,
     body.bg-employee-page,
     body.bg-technician-page,
-    body.bg-admin-page {
+    body.bg-admin-page,
+    body.bg-tickets-page {
         background-attachment: scroll !important;
     }
 }

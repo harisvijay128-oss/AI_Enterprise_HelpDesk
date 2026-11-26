@@ -8,8 +8,19 @@ venv/
 .venv/
 env/
 
-# Environment variables
+# Environment variables & secrets
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Databases & sensitive logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+reports/*.log
 
 # IDE
 .vscode/
@@ -24,7 +35,8 @@ Thumbs.db
 .coverage
 htmlcov/
 
-# Temporary files
+# Scratch & temporary files
+scratch/
 *.tmp
 *.temp
 *.zip

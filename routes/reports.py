@@ -10,9 +10,11 @@ import json
 import csv
 import io
 from datetime import datetime, timedelta
-from flask import Blueprint, render_template, request, jsonify, Response
+from flask import Blueprint, render_template, request, jsonify, Response, session
 from database.database import get_db
 from utils.decorators import role_required
+from utils.security import sanitize_csv_cell
+from services.pdf_report_service import generate_executive_pdf_report
 
 reports_bp = Blueprint("reports", __name__, url_prefix="/admin/reports")
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -29,7 +31,8 @@ def _parse_date_filter(req):
       - 'yearly': Last 365 days
       - 'custom': Custom start_date and end_date (YYYY-MM-DD)
     """
-    period = req.args.get("period", "all").lower().strip()
+    raw_period = req.args.get("period") or req.args.get("date_filter") or "all"
+    period = raw_period.lower().strip()
     start_date_str = req.args.get("start_date", "").strip()
     end_date_str = req.args.get("end_date", "").strip()
 
@@ -84,6 +87,8 @@ def _date_clause(date_column, date_filter):
 
 @reports_bp.route("")
 @reports_bp.route("/")
+@reports_bp.route("/index")
+@reports_bp.route("/analytics")
 @role_required("ADMIN")
 def index():
     """Render comprehensive reports and analytics with date-filtered aggregates."""
@@ -483,18 +488,18 @@ def export_chats_csv():
     for r in rows:
         ts = r["created_at"].strftime("%Y-%m-%d %H:%M:%S") if r["created_at"] else ""
         writer.writerow([
-            r["session_id"],
-            ts,
-            r["employee_name"],
-            r["employee_email"],
-            r["employee_department"] or "General",
-            r["resolution_status"],
-            (r["initial_complaint"] or "").replace("\n", " "),
-            r["msg_count"],
-            r["ticket_number"] or "None (Self-Served)",
-            r["ticket_queue"] or "N/A",
-            r["ticket_priority"] or "N/A",
-            (r["last_ai_message"] or "").replace("\n", " ")[:200]
+            sanitize_csv_cell(r["session_id"]),
+            sanitize_csv_cell(ts),
+            sanitize_csv_cell(r["employee_name"]),
+            sanitize_csv_cell(r["employee_email"]),
+            sanitize_csv_cell(r["employee_department"] or "General"),
+            sanitize_csv_cell(r["resolution_status"]),
+            sanitize_csv_cell((r["initial_complaint"] or "").replace("\n", " ")),
+            sanitize_csv_cell(r["msg_count"]),
+            sanitize_csv_cell(r["ticket_number"] or "None (Self-Served)"),
+            sanitize_csv_cell(r["ticket_queue"] or "N/A"),
+            sanitize_csv_cell(r["ticket_priority"] or "N/A"),
+            sanitize_csv_cell((r["last_ai_message"] or "").replace("\n", " ")[:200])
         ])
 
     output.seek(0)
@@ -575,22 +580,22 @@ def export_tickets_csv():
         p_conf = f"{round(float(r['ml_priority_confidence']) * 100, 1)}%" if r["ml_priority_confidence"] else "N/A"
 
         writer.writerow([
-            r["ticket_number"],
-            c_ts,
-            r["employee_name"],
-            r["employee_email"],
-            r["employee_department"] or "General",
-            r["subject"],
-            r["queue"] or "General",
-            r["priority"] or "MEDIUM",
-            r["status"],
-            r["technician_name"] or "Unassigned",
-            r["technician_type"] or "N/A",
-            r["technician_org"] or "Phoenix Softech",
-            r_ts,
-            r["duration_mins"] or 0,
-            q_conf,
-            p_conf
+            sanitize_csv_cell(r["ticket_number"]),
+            sanitize_csv_cell(c_ts),
+            sanitize_csv_cell(r["employee_name"]),
+            sanitize_csv_cell(r["employee_email"]),
+            sanitize_csv_cell(r["employee_department"] or "General"),
+            sanitize_csv_cell(r["subject"]),
+            sanitize_csv_cell(r["queue"] or "General"),
+            sanitize_csv_cell(r["priority"] or "MEDIUM"),
+            sanitize_csv_cell(r["status"]),
+            sanitize_csv_cell(r["technician_name"] or "Unassigned"),
+            sanitize_csv_cell(r["technician_type"] or "N/A"),
+            sanitize_csv_cell(r["technician_org"] or "Phoenix Softech"),
+            sanitize_csv_cell(r_ts),
+            sanitize_csv_cell(r["duration_mins"] or 0),
+            sanitize_csv_cell(q_conf),
+            sanitize_csv_cell(p_conf)
         ])
 
     output.seek(0)
@@ -599,4 +604,169 @@ def export_tickets_csv():
         output.getvalue(),
         mimetype="text/csv",
         headers={"Content-Disposition": f"attachment; filename={filename}"}
+    )
+
+
+# ============================================================
+# EXPORT EXECUTIVE PERFORMANCE REPORT (PDF)
+# ============================================================
+
+@reports_bp.route("/export/pdf")
+@role_required("ADMIN")
+def export_pdf():
+    """Export filtered Executive Performance & Analytics Report to PDF."""
+    date_filter = _parse_date_filter(request)
+    db = get_db()
+    cursor = db.cursor()
+
+    t_clause, t_params = _date_clause("t.created_at", date_filter)
+    s_clause, s_params = _date_clause("s.created_at", date_filter)
+
+    # 1. Ticket status breakdown
+    cursor.execute(f"SELECT status, COUNT(*) AS count FROM tickets t WHERE {t_clause} GROUP BY status", tuple(t_params))
+    status_counts = {row["status"]: row["count"] for row in cursor.fetchall()}
+
+    # 2. Queue distribution
+    cursor.execute(f"""
+        SELECT COALESCE(queue, 'Unassigned') AS queue_name, COUNT(*) AS count
+        FROM tickets t
+        WHERE {t_clause}
+        GROUP BY queue
+        ORDER BY count DESC
+    """, tuple(t_params))
+    queue_distribution = cursor.fetchall()
+
+    # 3. Priority distribution
+    cursor.execute(f"""
+        SELECT COALESCE(priority, 'MEDIUM') AS priority_name, COUNT(*) AS count
+        FROM tickets t
+        WHERE {t_clause}
+        GROUP BY priority
+        ORDER BY count DESC
+    """, tuple(t_params))
+    priority_distribution = cursor.fetchall()
+
+    # 4. Totals & ML confidence
+    cursor.execute(f"SELECT COUNT(*) AS total FROM tickets t WHERE {t_clause}", tuple(t_params))
+    total_tickets = cursor.fetchone()["total"]
+
+    cursor.execute(f"SELECT COUNT(*) AS total FROM chat_sessions s WHERE {s_clause}", tuple(s_params))
+    total_chat_sessions = cursor.fetchone()["total"]
+
+    cursor.execute(f"""
+        SELECT AVG(ml_queue_confidence) AS avg_q_conf,
+               AVG(ml_priority_confidence) AS avg_p_conf
+        FROM tickets t
+        WHERE ml_queue_confidence IS NOT NULL AND {t_clause}
+    """, tuple(t_params))
+    conf_row = cursor.fetchone()
+    avg_queue_conf = round(float(conf_row["avg_q_conf"] or 0) * 100, 1) if conf_row else 0.0
+    avg_prio_conf = round(float(conf_row["avg_p_conf"] or 0) * 100, 1) if conf_row else 0.0
+
+    # 5. Average resolution time
+    cursor.execute(f"""
+        SELECT AVG(TIMESTAMPDIFF(MINUTE, t.created_at, t.resolved_at)) AS avg_res_mins
+        FROM tickets t
+        WHERE t.resolved_at IS NOT NULL AND {t_clause}
+    """, tuple(t_params))
+    res_time_row = cursor.fetchone()
+    avg_res_mins = res_time_row["avg_res_mins"] if res_time_row and res_time_row["avg_res_mins"] else None
+    if avg_res_mins is not None:
+        hours = round(float(avg_res_mins) / 60.0, 1)
+        avg_resolution_time_str = f"{hours} hrs" if hours >= 1.0 else f"{int(avg_res_mins)} mins"
+    else:
+        avg_resolution_time_str = "N/A"
+
+    # 6. Chat deflection summary
+    cursor.execute(f"""
+        SELECT
+            COUNT(*) AS total_chats,
+            SUM(CASE WHEN s.resolution_status = 'RESOLVED' THEN 1 ELSE 0 END) AS resolved_by_ai,
+            SUM(CASE WHEN s.resolution_status = 'ESCALATED' THEN 1 ELSE 0 END) AS escalated_to_ticket,
+            SUM(CASE WHEN s.resolution_status = 'UNRESOLVED' THEN 1 ELSE 0 END) AS unresolved,
+            SUM(CASE WHEN s.resolution_status = 'ACTIVE' THEN 1 ELSE 0 END) AS active_chats
+        FROM chat_sessions s
+        WHERE {s_clause}
+    """, tuple(s_params))
+    chat_summary_row = cursor.fetchone() or {}
+    total_chats = int(chat_summary_row.get("total_chats") or 0)
+    resolved_by_ai = int(chat_summary_row.get("resolved_by_ai") or 0)
+    escalated_to_ticket = int(chat_summary_row.get("escalated_to_ticket") or 0)
+    unresolved_chats = int(chat_summary_row.get("unresolved") or 0)
+
+    closed_chats = resolved_by_ai + escalated_to_ticket + unresolved_chats
+    deflection_rate = round((float(resolved_by_ai) / float(closed_chats) * 100.0), 1) if closed_chats > 0 else 0.0
+
+    # 7. Recent tickets
+    cursor.execute(f"""
+        SELECT
+            t.ticket_number,
+            t.subject,
+            t.queue,
+            t.priority,
+            t.status,
+            tech.full_name AS technician_name,
+            TIMESTAMPDIFF(MINUTE, t.created_at, COALESCE(t.resolved_at, t.closed_at, NOW())) AS duration_mins,
+            t.created_at
+        FROM tickets t
+        LEFT JOIN users tech ON tech.id = t.assigned_technician_id
+        WHERE {t_clause}
+        ORDER BY t.created_at DESC
+        LIMIT 20
+    """, tuple(t_params))
+    recent_tickets = cursor.fetchall()
+
+    # 8. Recent chat sessions
+    cursor.execute(f"""
+        SELECT
+            s.id AS session_id,
+            e.full_name AS employee_name,
+            (SELECT message FROM chat_messages m WHERE m.session_id = s.id AND m.sender = 'EMPLOYEE' ORDER BY m.id ASC LIMIT 1) AS initial_complaint,
+            s.resolution_status,
+            (SELECT COUNT(*) FROM chat_messages m WHERE m.session_id = s.id) AS msg_count,
+            s.created_at
+        FROM chat_sessions s
+        JOIN users e ON e.id = s.user_id
+        WHERE {s_clause}
+        ORDER BY s.created_at DESC
+        LIMIT 15
+    """, tuple(s_params))
+    recent_chats = cursor.fetchall()
+    cursor.close()
+
+    resolved_tickets_count = (status_counts.get("RESOLVED", 0) or 0) + (status_counts.get("CLOSED", 0) or 0)
+
+    pdf_data = {
+        "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "manager_name": session.get("full_name", "Phoenix Softech Manager (Admin)"),
+        "date_filter": date_filter,
+        "summary": {
+            "total_chats": total_chats,
+            "deflection_rate": deflection_rate,
+            "resolved_by_ai": resolved_by_ai,
+            "escalated_to_ticket": escalated_to_ticket,
+            "unresolved_chats": unresolved_chats,
+            "total_tickets": total_tickets,
+            "resolved_tickets": resolved_tickets_count,
+            "avg_resolution_time_str": avg_resolution_time_str,
+            "avg_queue_conf": avg_queue_conf,
+            "avg_prio_conf": avg_prio_conf,
+            "status_counts": status_counts
+        },
+        "queue_distribution": queue_distribution,
+        "priority_distribution": priority_distribution,
+        "recent_tickets": recent_tickets,
+        "recent_chats": recent_chats
+    }
+
+    pdf_bytes = generate_executive_pdf_report(pdf_data)
+    filename = f"phoenix_executive_system_report_{date_filter['period']}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+
+    return Response(
+        pdf_bytes,
+        mimetype="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}",
+            "Content-Type": "application/pdf"
+        }
     )

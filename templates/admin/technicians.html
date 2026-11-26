@@ -11,7 +11,7 @@
             <span class="badge bg-danger-subtle text-danger fw-semibold px-2.5 py-1 mb-1">
                 <i class="bi bi-people-fill me-1"></i> Staff Administration
             </span>
-            <h3 class="fw-bold text-dark mb-1">Support Technician Roster</h3>
+            <h3 class="fw-bold text-body mb-1">Support Technician Roster</h3>
             <p class="text-muted small mb-0">Manage technical personnel, assign department specialties, and toggle technician access.</p>
         </div>
         <div class="d-flex gap-2 mt-3 mt-md-0">
@@ -76,7 +76,7 @@
         <div class="row g-2 align-items-center">
             <div class="col-md-6 col-lg-5">
                 <div class="input-group">
-                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
                     <input type="text" id="tableSearchInput" class="form-control border-start-0 ps-0" placeholder="Search technicians by name, department, or email...">
                 </div>
             </div>
@@ -113,13 +113,13 @@
                                             <i class="bi {% if tech.technician_type == 'THIRD_PARTY' %}bi-tools{% else %}bi-person-badge{% endif %}"></i>
                                         </div>
                                         <div>
-                                            <strong class="text-dark d-block">{{ tech.full_name }}</strong>
+                                            <strong class="text-body d-block">{{ tech.full_name }}</strong>
                                         </div>
                                     </div>
                                 </td>
                                 <td>
                                     {% if tech.technician_type == 'THIRD_PARTY' %}
-                                        <span class="badge bg-warning-subtle text-dark border border-warning-subtle py-1 px-2">
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle py-1 px-2">
                                             <i class="bi bi-briefcase me-1"></i>Third-Party: {{ tech.organization or 'External Vendor' }}
                                         </span>
                                     {% else %}
@@ -129,8 +129,8 @@
                                     {% endif %}
                                 </td>
                                 <td><span class="small font-monospace text-muted">{{ tech.email }}</span></td>
-                                <td><span class="small font-monospace text-dark">{{ tech.employee_id or '—' }}</span></td>
-                                <td><span class="badge bg-light text-dark border">{{ tech.department or 'General IT' }}</span></td>
+                                <td><span class="small font-monospace text-body">{{ tech.employee_id or '—' }}</span></td>
+                                <td><span class="badge glass-badge border text-body">{{ tech.department or 'General IT' }}</span></td>
                                 <td>
                                     {% if tech.status == 'ACTIVE' %}
                                         <span class="badge bg-success-subtle text-success border border-success-subtle"><span class="status-dot"></span>Active</span>
@@ -143,7 +143,7 @@
                                     {% if tech.status == 'ACTIVE' %}
                                         <form method="POST" action="{{ url_for('admin.suspend_technician', user_id=tech.id) }}" class="d-inline">
                                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                            <button class="btn btn-outline-warning text-dark btn-sm rounded-pill px-3" type="submit">
+                                            <button class="btn btn-outline-warning btn-sm rounded-pill px-3" type="submit">
                                                 <i class="bi bi-pause-circle me-1"></i> Suspend
                                             </button>
                                         </form>
@@ -165,9 +165,9 @@
             <!-- Mobile Card View (<768px) -->
             <div class="d-md-none p-3 vstack gap-3">
                 {% for tech in technicians %}
-                    <div class="card p-3 border rounded-3 bg-light mobile-ticket-card">
+                    <div class="card p-3 border rounded-3 glass-surface mobile-ticket-card">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <strong class="text-dark">{{ tech.full_name }}</strong>
+                            <strong class="text-body">{{ tech.full_name }}</strong>
                             {% if tech.status == 'ACTIVE' %}
                                 <span class="badge bg-success-subtle text-success border border-success-subtle"><span class="status-dot"></span>Active</span>
                             {% else %}
@@ -176,7 +176,7 @@
                         </div>
                         <div class="mb-2">
                             {% if tech.technician_type == 'THIRD_PARTY' %}
-                                <span class="badge bg-warning-subtle text-dark border border-warning-subtle py-1 px-2 small">
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle py-1 px-2 small">
                                     <i class="bi bi-briefcase me-1"></i>{{ tech.organization or 'Vendor' }}
                                 </span>
                             {% else %}
@@ -194,7 +194,7 @@
                             {% if tech.status == 'ACTIVE' %}
                                 <form method="POST" action="{{ url_for('admin.suspend_technician', user_id=tech.id) }}" class="w-100">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <button class="btn btn-outline-warning text-dark btn-sm w-100 rounded-pill" type="submit">
+                                    <button class="btn btn-outline-warning btn-sm w-100 rounded-pill" type="submit">
                                         <i class="bi bi-pause-circle me-1"></i> Suspend Access
                                     </button>
                                 </form>

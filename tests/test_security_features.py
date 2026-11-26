@@ -22,6 +22,7 @@ class TestSecurityFeatures(unittest.TestCase):
         self.ctx.push()
 
     def tearDown(self):
+        self.app.config["CSRF_ENABLED_IN_TESTS"] = False
         self.ctx.pop()
 
     def test_security_headers(self):

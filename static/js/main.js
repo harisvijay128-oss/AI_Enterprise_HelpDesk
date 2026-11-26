@@ -118,6 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const textToCopy = el.getAttribute("data-copy") || el.textContent.trim();
             try {
                 await navigator.clipboard.writeText(textToCopy);
+                if (window.PhoenixSound) window.PhoenixSound.playSuccess();
                 const originalText = el.innerHTML;
                 el.innerHTML = `<i class="bi bi-check2 text-success me-1"></i>Copied!`;
                 setTimeout(() => {
@@ -135,6 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const badge = document.getElementById("unreadBadge");
     if (badge) {
         let pollTimer = null;
+        let lastUnreadCount = null;
 
         async function checkUnreadNotifications() {
             // Avoid network calls if user has switched tabs
@@ -144,8 +146,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 const res = await fetch("/notifications/unread-count");
                 if (res.ok) {
                     const data = await res.json();
-                    if (data.unread_count > 0) {
-                        badge.textContent = data.unread_count > 99 ? "99+" : data.unread_count;
+                    const count = Number(data.unread_count || 0);
+                    if (lastUnreadCount !== null && count > lastUnreadCount && window.PhoenixSound) {
+                        window.PhoenixSound.playNotification();
+                    }
+                    lastUnreadCount = count;
+                    if (count > 0) {
+                        badge.textContent = count > 99 ? "99+" : count;
                         badge.style.display = "inline-block";
                     } else {
                         badge.style.display = "none";

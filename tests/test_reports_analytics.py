@@ -104,6 +104,17 @@ class TestAdminReportsAnalytics(unittest.TestCase):
         self.assertIn(b"Ticket Number,Created At,Employee Name", resp_t.data)
         print("  [OK] CSV export streams verified for both Chats and Tickets.")
 
+    def test_06_pdf_report_export(self):
+        """Verify publication-grade PDF Executive Report export endpoint."""
+        resp_pdf = self.client.get("/admin/reports/export/pdf?date_filter=monthly")
+        self.assertEqual(resp_pdf.status_code, 200)
+        self.assertEqual(resp_pdf.content_type, "application/pdf")
+        self.assertTrue(resp_pdf.data.startswith(b"%PDF"))
+        self.assertIn("Content-Disposition", resp_pdf.headers)
+        self.assertIn("phoenix_executive_system_report", resp_pdf.headers["Content-Disposition"])
+        self.assertGreater(len(resp_pdf.data), 1000)
+        print(f"  [OK] PDF executive report generated successfully ({len(resp_pdf.data)} bytes).")
+
 
 if __name__ == "__main__":
     unittest.main()

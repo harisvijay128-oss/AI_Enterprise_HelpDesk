@@ -1,100 +1,397 @@
 {% extends "base.html" %}
 
-{% block title %}Employee Registration | Phoenix Softech Enterprise Help Desk{% endblock %}
+{% block title %}Employee Registration | Resolvix{% endblock %}
 {% block body_class %}bg-auth-page{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center py-4">
-    <div class="col-md-7 col-lg-6">
-        <div class="card card-enterprise auth-card-enterprise p-4 p-md-5">
-            <div class="text-center mb-4">
-                <div class="stat-icon bg-primary bg-opacity-10 text-primary mx-auto mb-3 rounded-circle" style="width: 56px; height: 56px;">
-                    <i class="bi bi-person-plus-fill fs-3"></i>
-                </div>
-                <span class="badge bg-primary-subtle text-primary fw-semibold px-2.5 py-1 mb-2">Phoenix Softech Onboarding</span>
-                <h2 class="fw-bold text-dark mb-1">Employee Registration</h2>
-                <p class="text-muted small mb-0">Submit your corporate details to request access to the internal enterprise portal</p>
+<!-- Animated orbs -->
+<div class="auth-orb auth-orb-1"></div>
+<div class="auth-orb auth-orb-2"></div>
+<div class="auth-orb auth-orb-3"></div>
+
+<style>
+/* ── Reuse orb + base styles from signin (scoped here too) ── */
+.auth-orb {
+  position: fixed; border-radius: 50%;
+  filter: blur(80px); opacity: 0.18;
+  pointer-events: none; z-index: 0;
+  animation: orbFloat 12s ease-in-out infinite alternate;
+}
+.auth-orb-1 { width: 400px; height: 400px; background: #7c3aed; top: -100px; right: -100px; animation-delay: 0s; }
+.auth-orb-2 { width: 300px; height: 300px; background: #3b6ff0; bottom: -60px; left: -60px; animation-delay: -5s; }
+.auth-orb-3 { width: 200px; height: 200px; background: #0ea5e9; top: 50%; right: 30%; animation-delay: -9s; }
+@keyframes orbFloat {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(25px, 18px) scale(1.1); }
+}
+
+.auth-glass-wrap {
+  position: relative; z-index: 1;
+  min-height: calc(100vh - 70px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem 1rem;
+}
+.auth-glass-card {
+  background: rgba(15, 20, 50, 0.72);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 24px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05) inset;
+  overflow: hidden;
+  animation: fadeSlideUp 0.5s ease both;
+}
+@keyframes fadeSlideUp {
+  from { opacity:0; transform:translateY(28px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── Left panel ── */
+.auth-left-panel {
+  background: rgba(10, 14, 38, 0.6);
+  border-right: 1px solid rgba(255,255,255,0.07);
+  padding: 3rem 2.5rem;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.brand-logo-wrap { display:inline-flex; align-items:center; gap:0.65rem; margin-bottom:2rem; }
+.brand-logo-icon {
+  width:44px; height:44px;
+  background: linear-gradient(135deg, #7c3aed, #3b6ff0);
+  border-radius:12px; display:flex; align-items:center; justify-content:center;
+  box-shadow: 0 4px 16px rgba(124,58,237,0.4);
+}
+.brand-logo-icon i { color:#fff; font-size:1.3rem; }
+.brand-name { font-size:1.1rem; font-weight:700; color:#fff; letter-spacing:-0.01em; }
+.brand-sub  { font-size:0.72rem; color:rgba(255,255,255,0.45); font-weight:500; letter-spacing:0.04em; text-transform:uppercase; }
+
+.feature-item {
+  display: flex; align-items: flex-start; gap: 0.9rem;
+  margin-bottom: 1.4rem;
+}
+.feature-icon {
+  flex-shrink: 0; width:38px; height:38px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1rem;
+}
+.fi-1 { background:rgba(59,111,240,0.2); color:#7ba7f7; border:1px solid rgba(59,111,240,0.3); }
+.fi-2 { background:rgba(124,58,237,0.2); color:#c4b5fd; border:1px solid rgba(124,58,237,0.3); }
+.fi-3 { background:rgba(16,185,129,0.2); color:#6ee7b7; border:1px solid rgba(16,185,129,0.3); }
+.fi-4 { background:rgba(245,158,11,0.2); color:#fcd34d; border:1px solid rgba(245,158,11,0.3); }
+.feature-title { font-size:0.9rem; font-weight:600; color:rgba(255,255,255,0.88); margin-bottom:0.1rem; }
+.feature-desc  { font-size:0.77rem; color:rgba(255,255,255,0.38); line-height:1.5; }
+
+.onboarding-info {
+  background: rgba(59,111,240,0.1);
+  border: 1px solid rgba(59,111,240,0.25);
+  border-radius: 12px; padding: 1rem 1.1rem; margin-top:auto;
+}
+.onboarding-info-title { font-size:0.78rem; font-weight:700; color:#93b4fa; margin-bottom:0.3rem; }
+.onboarding-info-text  { font-size:0.75rem; color:rgba(255,255,255,0.4); line-height:1.5; }
+
+/* ── Right panel / form ── */
+.auth-right-panel { padding: 2.5rem 2.5rem; }
+.auth-heading-badge {
+  display:inline-block;
+  background:rgba(124,58,237,0.18);
+  border:1px solid rgba(124,58,237,0.35);
+  color:#c4b5fd;
+  font-size:0.72rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase;
+  padding:0.3rem 0.85rem; border-radius:999px; margin-bottom:0.9rem;
+}
+.auth-title    { font-size:1.6rem; font-weight:800; color:#fff; letter-spacing:-0.02em; margin-bottom:0.3rem; }
+.auth-subtitle { font-size:0.83rem; color:rgba(255,255,255,0.4); margin-bottom:1.5rem; line-height:1.5; }
+
+/* ── Glass inputs ── */
+.glass-input-group .input-group-text {
+  background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); border-right:none;
+  color:rgba(255,255,255,0.45); border-radius:12px 0 0 12px;
+}
+.glass-input-group .form-control {
+  background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.14); border-left:none;
+  color:#fff; border-radius:0 12px 12px 0; transition:border-color 0.2s, box-shadow 0.2s;
+}
+.glass-input-group .form-control:focus {
+  background:rgba(255,255,255,0.12);
+  border-color:rgba(124,58,237,0.6);
+  box-shadow:0 0 0 3px rgba(124,58,237,0.18);
+  color:#fff; outline:none;
+}
+.glass-input-group .form-control::placeholder { color:rgba(255,255,255,0.28); }
+.glass-input-group .btn-glass-toggle {
+  background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); border-left:none;
+  color:rgba(255,255,255,0.45); border-radius:0 12px 12px 0; transition:background 0.2s, color 0.2s;
+}
+.glass-input-group .btn-glass-toggle:hover { background:rgba(255,255,255,0.12); color:#fff; }
+.glass-label { font-size:0.8rem; font-weight:600; color:rgba(255,255,255,0.65); margin-bottom:0.4rem; display:block; }
+
+/* ── Password checklist glass card ── */
+.pw-checklist-glass {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px; padding: 0.9rem 1rem;
+  margin-bottom: 1.2rem;
+}
+.pw-checklist-title { font-size:0.78rem; font-weight:700; color:rgba(255,255,255,0.65); margin-bottom:0.6rem; display:flex; align-items:center; gap:0.4rem; }
+.pw-rule { font-size:0.78rem; color:rgba(255,255,255,0.4); display:flex; align-items:center; gap:0.4rem; padding:0.1rem 0; }
+.pw-rule.rule-ok { color:#6ee7b7; }
+.pw-rule.rule-ok .bi-x-circle { display:none; }
+.pw-rule:not(.rule-ok) .bi-check-circle-fill { display:none; }
+
+/* ── Pending notice ── */
+.pending-notice {
+  background: rgba(245,158,11,0.12);
+  border: 1px solid rgba(245,158,11,0.3);
+  border-radius: 10px; padding: 0.65rem 1rem;
+  font-size: 0.8rem; color: #fcd34d;
+  display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem;
+}
+.pending-notice i { font-size:1.1rem; flex-shrink:0; }
+
+/* ── Light Theme Readability Overrides ── */
+html[data-theme="light"] .pw-checklist-glass {
+  background: rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+html[data-theme="light"] .pw-checklist-title {
+  color: #1e293b;
+}
+html[data-theme="light"] .pw-checklist-title i {
+  color: #2563eb !important;
+}
+html[data-theme="light"] .pw-rule {
+  color: #475569;
+}
+html[data-theme="light"] .pw-rule.rule-ok {
+  color: #047857;
+  font-weight: 600;
+}
+html[data-theme="light"] .pw-rule.rule-ok .bi-check-circle-fill {
+  color: #059669 !important;
+}
+html[data-theme="light"] .pending-notice {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #92400e;
+}
+
+/* ── Submit ── */
+.btn-auth-primary {
+  background: linear-gradient(135deg, #7c3aed 0%, #3b6ff0 100%);
+  border:none; border-radius:12px; color:#fff;
+  font-weight:700; font-size:0.95rem; padding:0.75rem 1.5rem;
+  box-shadow:0 4px 20px rgba(124,58,237,0.4);
+  transition:transform 0.18s, box-shadow 0.18s, opacity 0.18s;
+}
+.btn-auth-primary:hover {
+  opacity:0.92; transform:translateY(-2px);
+  box-shadow:0 8px 28px rgba(124,58,237,0.55); color:#fff;
+}
+.btn-auth-primary:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+
+.link-auth { color:#c4b5fd; text-decoration:none; font-weight:600; transition:color 0.15s; }
+.link-auth:hover { color:#ddd6fe; text-decoration:underline; }
+
+/* ── Flash ── */
+.flash-glass {
+  background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3);
+  border-radius:10px; color:#fca5a5; padding:0.65rem 1rem;
+  font-size:0.83rem; display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem;
+}
+.flash-glass.flash-success { background:rgba(16,185,129,0.15); border-color:rgba(16,185,129,0.3); color:#6ee7b7; }
+.flash-glass.flash-info    { background:rgba(59,111,240,0.15);  border-color:rgba(59,111,240,0.3);  color:#93b4fa; }
+.flash-glass.flash-warning { background:rgba(245,158,11,0.15); border-color:rgba(245,158,11,0.3); color:#fcd34d; }
+
+@media (max-width: 768px) {
+  .auth-left-panel { display:none; }
+  .auth-right-panel { padding:2rem 1.5rem; }
+}
+</style>
+
+<div class="auth-glass-wrap">
+  <div class="container-fluid px-0" style="max-width: 1020px;">
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="mb-3">
+          {% for category, message in messages %}
+            <div class="flash-glass {% if category == 'success' %}flash-success{% elif category == 'info' %}flash-info{% elif category == 'warning' %}flash-warning{% endif %}">
+              <i class="bi {% if category == 'success' %}bi-check-circle-fill{% elif category == 'warning' %}bi-exclamation-triangle-fill{% else %}bi-exclamation-circle-fill{% endif %}"></i>
+              {{ message }}
             </div>
-
-            <form method="POST" action="{{ url_for('auth.signup') }}" novalidate>
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-                <div class="mb-3">
-                    <label for="full_name" class="form-label small fw-semibold">Full Legal Name</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-person"></i></span>
-                        <input type="text" class="form-control border-start-0 ps-0" id="full_name" name="full_name" placeholder="e.g. John Doe" required autofocus>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="email" class="form-label small fw-semibold">Corporate Email Address</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-envelope"></i></span>
-                            <input type="email" class="form-control border-start-0 ps-0" id="email" name="email" placeholder="john.doe@company.local" required autocomplete="email">
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="department" class="form-label small fw-semibold">Department / Business Unit</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-building"></i></span>
-                            <input type="text" class="form-control border-start-0 ps-0" id="department" name="department" placeholder="e.g. Engineering, Sales, HR">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="password" class="form-label small fw-semibold">Password</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-key"></i></span>
-                            <input type="password" class="form-control border-start-0 border-end-0 ps-0" id="password" name="password" placeholder="Min 8 characters" required autocomplete="new-password">
-                            <button class="btn btn-light border border-start-0 text-muted password-toggle-btn" type="button" data-target="password" title="Toggle visibility">
-                                <i class="bi bi-eye"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label for="confirm_password" class="form-label small fw-semibold">Confirm Password</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-shield-check"></i></span>
-                            <input type="password" class="form-control border-start-0 border-end-0 ps-0" id="confirm_password" name="confirm_password" placeholder="Repeat password" required autocomplete="new-password">
-                            <button class="btn btn-light border border-start-0 text-muted password-toggle-btn" type="button" data-target="confirm_password" title="Toggle visibility">
-                                <i class="bi bi-eye"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Interactive Credential Validation Checklist -->
-                <div class="card bg-light border p-3 mb-4 rounded-3 small">
-                    <div class="fw-semibold text-dark mb-2 d-flex align-items-center">
-                        <i class="bi bi-shield-check text-primary me-2"></i> Password Security Requirements:
-                    </div>
-                    <div class="row g-2 text-muted" id="passwordChecklist">
-                        <div class="col-sm-6" id="ruleLength"><i class="bi bi-x-circle text-danger me-1"></i> Minimum 8 characters</div>
-                        <div class="col-sm-6" id="ruleCase"><i class="bi bi-x-circle text-danger me-1"></i> Uppercase &amp; Lowercase</div>
-                        <div class="col-sm-6" id="ruleNumber"><i class="bi bi-x-circle text-danger me-1"></i> At least 1 number (0-9)</div>
-                        <div class="col-sm-6" id="ruleSpecial"><i class="bi bi-x-circle text-danger me-1"></i> Special symbol (!@#$%^&*)</div>
-                    </div>
-                </div>
-
-                <div class="alert alert-warning py-2.5 small d-flex align-items-center mb-4 border-warning-subtle rounded-3">
-                    <i class="bi bi-clock-history me-2 fs-5 text-warning"></i>
-                    <div>New registrations are marked as <strong>PENDING</strong> and require manager/admin verification before sign in is granted.</div>
-                </div>
-
-                <button type="submit" class="btn btn-primary w-100 py-2.5 rounded-pill fw-semibold shadow-sm mb-3" id="submitBtn">
-                    <i class="bi bi-person-check-fill me-1"></i> Register Account
-                </button>
-
-                <div class="text-center small text-muted">
-                    Already have an employee account?
-                    <a href="{{ url_for('auth.signin') }}" class="text-primary fw-semibold text-decoration-none">Sign In</a>
-                </div>
-            </form>
+          {% endfor %}
         </div>
-    </div>
-</div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="auth-glass-card row g-0">
+
+      <!-- ─── Left: Features ─── -->
+      <div class="col-md-5 auth-left-panel">
+        <div class="brand-logo-wrap">
+          <div class="brand-logo-icon"><i class="bi bi-person-badge-fill"></i></div>
+          <div>
+            <div class="brand-name">Resolvix</div>
+            <div class="brand-sub">Demo Company: Phoenix Softech</div>
+          </div>
+        </div>
+
+        <h2 class="auth-left-title" style="font-size:1.35rem; font-weight:800; letter-spacing:-0.02em; margin-bottom:0.4rem;">
+          Join the Enterprise<br>AI Platform
+        </h2>
+        <p class="auth-left-sub" style="font-size:0.82rem; margin-bottom:1.75rem; line-height:1.6;">
+          Register your corporate account to access smart ticket management, real-time support, and AI-powered insights.
+        </p>
+
+        <div class="feature-item">
+          <div class="feature-icon fi-1"><i class="bi bi-lightning-charge-fill"></i></div>
+          <div>
+            <div class="feature-title">Instant Ticket Submission</div>
+            <div class="feature-desc">Submit IT issues in plain language — AI handles the rest.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon fi-2"><i class="bi bi-graph-up-arrow"></i></div>
+          <div>
+            <div class="feature-title">Real-Time Status Tracking</div>
+            <div class="feature-desc">Live updates on resolution progress from your dashboard.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon fi-3"><i class="bi bi-shield-lock-fill"></i></div>
+          <div>
+            <div class="feature-title">Secure SSO Access</div>
+            <div class="feature-desc">Corporate identity management with enterprise-grade security.</div>
+          </div>
+        </div>
+        <div class="feature-item" style="margin-bottom:1.75rem;">
+          <div class="feature-icon fi-4"><i class="bi bi-headset"></i></div>
+          <div>
+            <div class="feature-title">Priority Support Queue</div>
+            <div class="feature-desc">AI assigns priority level ensuring critical issues resolved first.</div>
+          </div>
+        </div>
+
+        <div class="onboarding-info">
+          <div class="onboarding-info-title"><i class="bi bi-clock-history me-1"></i>Approval Notice</div>
+          <div class="onboarding-info-text">New accounts require manager verification before access is granted. Approval typically takes 1–2 business hours.</div>
+        </div>
+      </div>
+
+      <!-- ─── Right: Registration Form ─── -->
+      <div class="col-md-7 auth-right-panel">
+
+        <div class="auth-heading-badge"><i class="bi bi-person-plus-fill me-1"></i>Employee Onboarding &middot; Demo: Phoenix Softech</div>
+        <h2 class="auth-title">Employee Registration</h2>
+        <p class="auth-subtitle">Submit your corporate details to request access to the internal enterprise portal.</p>
+
+        <form method="POST" action="{{ url_for('auth.signup') }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <!-- Full Name -->
+          <div class="mb-3">
+            <label for="full_name" class="glass-label">Full Legal Name</label>
+            <div class="input-group glass-input-group">
+              <span class="input-group-text"><i class="bi bi-person"></i></span>
+              <input type="text" class="form-control" id="full_name" name="full_name"
+                     placeholder="e.g. John Doe" required autofocus>
+            </div>
+          </div>
+
+          <!-- Email + Department -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="email" class="glass-label">Corporate Email Address</label>
+              <div class="input-group glass-input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input type="email" class="form-control" id="email" name="email"
+                       placeholder="john.doe@company.local" required autocomplete="email">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label for="department" class="glass-label">Department / Business Unit</label>
+              <div class="input-group glass-input-group">
+                <span class="input-group-text"><i class="bi bi-building"></i></span>
+                <input type="text" class="form-control" id="department" name="department"
+                       placeholder="e.g. Engineering, HR, Sales">
+              </div>
+            </div>
+          </div>
+
+          <!-- Password + Confirm -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="password" class="glass-label">Password</label>
+              <div class="input-group glass-input-group">
+                <span class="input-group-text"><i class="bi bi-key"></i></span>
+                <input type="password" class="form-control" id="password" name="password"
+                       placeholder="Min 8 characters" required autocomplete="new-password">
+                <button class="btn-glass-toggle btn password-toggle-btn" type="button"
+                        data-target="password" title="Toggle visibility">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label for="confirm_password" class="glass-label">Confirm Password</label>
+              <div class="input-group glass-input-group">
+                <span class="input-group-text"><i class="bi bi-shield-check"></i></span>
+                <input type="password" class="form-control" id="confirm_password" name="confirm_password"
+                       placeholder="Repeat password" required autocomplete="new-password">
+                <button class="btn-glass-toggle btn password-toggle-btn" type="button"
+                        data-target="confirm_password" title="Toggle visibility">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Password requirements -->
+          <div class="pw-checklist-glass">
+            <div class="pw-checklist-title">
+              <i class="bi bi-shield-check" style="color:#93b4fa;"></i> Password Security Requirements
+            </div>
+            <div class="row g-1" id="passwordChecklist">
+              <div class="col-sm-6 pw-rule" id="ruleLength">
+                <i class="bi bi-x-circle text-danger"></i>
+                <i class="bi bi-check-circle-fill" style="color:#6ee7b7;"></i>
+                Minimum 8 characters
+              </div>
+              <div class="col-sm-6 pw-rule" id="ruleCase">
+                <i class="bi bi-x-circle text-danger"></i>
+                <i class="bi bi-check-circle-fill" style="color:#6ee7b7;"></i>
+                Uppercase &amp; Lowercase
+              </div>
+              <div class="col-sm-6 pw-rule" id="ruleNumber">
+                <i class="bi bi-x-circle text-danger"></i>
+                <i class="bi bi-check-circle-fill" style="color:#6ee7b7;"></i>
+                At least 1 number (0-9)
+              </div>
+              <div class="col-sm-6 pw-rule" id="ruleSpecial">
+                <i class="bi bi-x-circle text-danger"></i>
+                <i class="bi bi-check-circle-fill" style="color:#6ee7b7;"></i>
+                Special symbol (!@#$%^&amp;*)
+              </div>
+            </div>
+          </div>
+
+          <!-- Pending notice -->
+          <div class="pending-notice">
+            <i class="bi bi-clock-history"></i>
+            <div>New registrations are marked as <strong>PENDING</strong> and require manager/admin verification before sign in is granted.</div>
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" class="btn btn-auth-primary w-100 mb-3" id="submitBtn">
+            <i class="bi bi-person-check-fill me-2"></i>Register Account
+          </button>
+
+          <p class="text-center mb-0 auth-subtitle" style="font-size:0.83rem;">
+            Already have an employee account?
+            <a href="{{ url_for('auth.signin') }}" class="link-auth">Sign In</a>
+          </p>
+        </form>
+      </div><!-- /right panel -->
+    </div><!-- /row -->
+  </div><!-- /container -->
+</div><!-- /wrap -->
 {% endblock %}

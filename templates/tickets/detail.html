@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Ticket {{ ticket.ticket_number }} | AI Enterprise Help Desk{% endblock %}
+{% block title %}Ticket {{ ticket.ticket_number }} | Resolvix{% endblock %}
 {% block body_class %}bg-tickets-page{% endblock %}
 
 {% block content %}
@@ -14,10 +14,10 @@
     </div>
 
     <!-- Header -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom gap-2">
+    <div class="glass-flex-between mb-4 pb-2 border-bottom">
         <div>
-            <span class="badge bg-light text-primary border font-monospace px-2 py-1 mb-1">{{ ticket.ticket_number }}</span>
-            <h2 class="fw-bold text-dark mb-1">{{ ticket.subject }}</h2>
+            <span class="badge glass-badge text-primary border font-monospace px-2 py-1 mb-1">{{ ticket.ticket_number }}</span>
+            <h2 class="fw-bold text-body mb-1">{{ ticket.subject }}</h2>
             <div class="small text-muted">
                 Created on {{ ticket.created_at.strftime('%b %d, %Y at %I:%M %p') }}
                 {% if portal != 'employee' %}
@@ -25,7 +25,7 @@
                 {% endif %}
             </div>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="glass-flex-wrap">
             <span class="badge priority-{{ ticket.priority|lower }} fs-6 px-3 py-2 shadow-sm">{{ ticket.priority or 'Medium' }}</span>
             <span class="badge status-{{ ticket.status|lower }} fs-6 px-3 py-2 shadow-sm"><span class="status-dot"></span> {{ ticket.status.replace('_', ' ') }}</span>
         </div>
@@ -79,24 +79,20 @@
                         <i class="bi bi-cpu-fill text-primary me-2 fs-5"></i>
                         <span class="fw-bold small text-uppercase">Scikit-Learn Inference Audit (TF-IDF + LinearSVC)</span>
                     </div>
-                    <div class="row g-2">
-                        <div class="col-sm-6">
-                            <div class="bg-white p-2 rounded-3 border small">
-                                <span class="text-muted d-block">Support Queue Routing:</span>
-                                <strong class="fs-6 text-dark">{{ ticket.queue }}</strong>
-                                {% if ticket.ml_queue_confidence %}
-                                    <span class="badge bg-primary-subtle text-primary ms-1">Confidence: {{ (ticket.ml_queue_confidence * 100)|round(1) }}%</span>
-                                {% endif %}
-                            </div>
+                    <div class="glass-auto-grid-sm">
+                        <div class="glass-surface p-2 rounded-3 border small">
+                            <span class="text-muted d-block">Support Queue Routing:</span>
+                            <strong class="fs-6 text-body">{{ ticket.queue }}</strong>
+                            {% if ticket.ml_queue_confidence %}
+                                <span class="badge bg-primary-subtle text-primary ms-1">Confidence: {{ (ticket.ml_queue_confidence * 100)|round(1) }}%</span>
+                            {% endif %}
                         </div>
-                        <div class="col-sm-6">
-                            <div class="bg-white p-2 rounded-3 border small">
-                                <span class="text-muted d-block">Urgency &amp; Priority:</span>
-                                <strong class="fs-6 text-dark">{{ ticket.priority }}</strong>
-                                {% if ticket.ml_priority_confidence %}
-                                    <span class="badge bg-danger-subtle text-danger ms-1">Confidence: {{ (ticket.ml_priority_confidence * 100)|round(1) }}%</span>
-                                {% endif %}
-                            </div>
+                        <div class="glass-surface p-2 rounded-3 border small">
+                            <span class="text-muted d-block">Urgency &amp; Priority:</span>
+                            <strong class="fs-6 text-body">{{ ticket.priority }}</strong>
+                            {% if ticket.ml_priority_confidence %}
+                                <span class="badge bg-danger-subtle text-danger ms-1">Confidence: {{ (ticket.ml_priority_confidence * 100)|round(1) }}%</span>
+                            {% endif %}
                         </div>
                     </div>
                 </div>
@@ -104,8 +100,8 @@
 
             <!-- Issue Description Card -->
             <div class="card card-enterprise p-4 mb-4">
-                <h5 class="fw-bold text-dark mb-3"><i class="bi bi-file-text me-2 text-primary"></i> Issue Description</h5>
-                <div class="p-3 bg-light rounded-3 text-dark mb-3" style="line-height: 1.6; white-space: pre-wrap; font-size: 0.95rem;">{{ ticket.description }}</div>
+                <h5 class="fw-bold text-body mb-3"><i class="bi bi-file-text me-2 text-primary"></i> Issue Description</h5>
+                <div class="p-3 glass-surface rounded-3 text-body mb-3 smart-width-prose" style="line-height: 1.6; white-space: pre-wrap; font-size: 0.95rem;">{{ ticket.description }}</div>
 
                 <!-- AI Troubleshooting Attempted -->
                 {% if ticket.ai_solution %}
@@ -113,25 +109,25 @@
                         <h6 class="fw-bold text-primary mb-2 d-flex align-items-center">
                             <i class="bi bi-robot me-2 fs-5"></i> Automated AI Troubleshooting Attempted
                         </h6>
-                        <div class="p-3 rounded-3 bg-light border text-secondary small" style="white-space: pre-wrap; line-height: 1.6;">{{ ticket.ai_solution }}</div>
+                        <div class="p-3 rounded-3 glass-surface border text-body small" style="white-space: pre-wrap; line-height: 1.6;">{{ ticket.ai_solution }}</div>
                     </div>
                 {% endif %}
             </div>
 
             <!-- Ticket Audit & Communication History -->
-            <div class="card card-enterprise p-4 bg-white">
-                <h5 class="fw-bold text-dark mb-3"><i class="bi bi-clock-history me-2 text-primary"></i> Activity &amp; Communication History</h5>
+            <div class="card card-enterprise p-4">
+                <h5 class="fw-bold text-body mb-3"><i class="bi bi-clock-history me-2 text-primary"></i> Activity &amp; Communication History</h5>
                 {% if history %}
                     <div class="vstack gap-3">
                         {% for item in history %}
-                            <div class="p-3 rounded-3 bg-light border d-flex gap-3">
-                                <div class="stat-icon bg-white border text-primary rounded-circle" style="width: 40px; height: 40px; font-size: 1.1rem;">
+                            <div class="p-3 rounded-3 glass-surface border d-flex gap-3">
+                                <div class="stat-icon glass-surface border text-primary rounded-circle" style="width: 40px; height: 40px; font-size: 1.1rem;">
                                     <i class="bi bi-chat-left-text"></i>
                                 </div>
                                 <div class="flex-grow-1">
                                     <div class="d-flex justify-content-between align-items-center mb-1">
                                         <div>
-                                            <strong class="text-dark">{{ item.full_name }}</strong>
+                                            <strong class="text-body">{{ item.full_name }}</strong>
                                             <span class="badge bg-secondary-subtle text-secondary ms-1">{{ item.role }}</span>
                                             {% if item.new_status != item.old_status and item.new_status %}
                                                 <span class="badge status-{{ item.new_status|lower }} ms-1"><span class="status-dot"></span> {{ item.new_status.replace('_', ' ') }}</span>
@@ -140,7 +136,7 @@
                                         <span class="small text-muted">{{ item.created_at.strftime('%b %d, %I:%M %p') }}</span>
                                     </div>
                                     {% if item.comment %}
-                                        <p class="text-dark small mb-0 mt-2" style="white-space: pre-wrap;">{{ item.comment }}</p>
+                                        <p class="text-body small mb-0 mt-2" style="white-space: pre-wrap;">{{ item.comment }}</p>
                                     {% endif %}
                                 </div>
                             </div>
@@ -156,7 +152,7 @@
         <div class="col-lg-4">
             <!-- Actions Card -->
             <div class="card card-enterprise p-4 mb-4">
-                <h5 class="fw-bold text-dark mb-3"><i class="bi bi-gear-fill me-2 text-primary"></i> Actions</h5>
+                <h5 class="fw-bold text-body mb-3"><i class="bi bi-gear-fill me-2 text-primary"></i> Actions</h5>
 
                 <!-- Admin Assignment Actions -->
                 {% if portal == 'admin' %}
@@ -165,7 +161,7 @@
                             <div class="small fw-bold text-primary text-uppercase mb-1">
                                 <i class="bi bi-stars me-1"></i> AI Assignment Suggestion
                             </div>
-                            <div class="fw-bold text-dark small">{{ suggestion.technician.full_name }} ({{ suggestion.technician.department or 'IT' }})</div>
+                            <div class="fw-bold text-body small">{{ suggestion.technician.full_name }} ({{ suggestion.technician.department or 'IT' }})</div>
                             <div class="text-muted small" style="font-size: 0.775rem;">{{ suggestion.reason }}</div>
                             <form method="POST" action="{{ url_for('admin.auto_assign', ticket_id=ticket.id) }}" class="mt-2">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -313,7 +309,7 @@
                 <!-- Add Note / Comment Section -->
                 {% if ticket.status not in ['CLOSED'] %}
                     <div class="mt-4 pt-3 border-top">
-                        <h6 class="fw-bold small text-dark mb-2">Post an Update / Note</h6>
+                        <h6 class="fw-bold small text-body mb-2">Post an Update / Note</h6>
                         {% set comment_url = url_for('employee.add_comment', ticket_id=ticket.id) if portal == 'employee' else (url_for('technician.add_comment', ticket_id=ticket.id) if portal == 'technician' else url_for('admin.add_comment', ticket_id=ticket.id)) %}
                         <form method="POST" action="{{ comment_url }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -327,14 +323,14 @@
             </div>
 
             <!-- Metadata Info Card -->
-            <div class="card card-enterprise p-4 bg-white">
+            <div class="card card-enterprise p-4">
                 <h6 class="fw-bold small text-uppercase text-muted mb-3">Ticket Information</h6>
                 <dl class="row mb-0 small">
                     <dt class="col-5 text-muted">Department Queue</dt>
-                    <dd class="col-7 fw-semibold text-dark">{{ ticket.queue or 'General' }}</dd>
+                    <dd class="col-7 fw-semibold text-body">{{ ticket.queue or 'General' }}</dd>
 
                     <dt class="col-5 text-muted">Technician</dt>
-                    <dd class="col-7 text-dark">
+                    <dd class="col-7 text-body">
                         {% if ticket.technician_name %}
                             <strong class="text-primary">{{ ticket.technician_name }}</strong>
                             <div class="text-muted" style="font-size: 0.75rem;">{{ ticket.technician_email }}</div>
@@ -345,33 +341,33 @@
 
                     {% if portal != 'employee' %}
                         <dt class="col-5 text-muted">Employee</dt>
-                        <dd class="col-7 text-dark">
+                        <dd class="col-7 text-body">
                             <strong>{{ ticket.employee_name }}</strong>
                             <div class="text-muted" style="font-size: 0.75rem;">{{ ticket.employee_email }}</div>
                         </dd>
                     {% endif %}
 
                     <dt class="col-5 text-muted">Created</dt>
-                    <dd class="col-7 text-dark">{{ ticket.created_at.strftime('%d %b %Y, %H:%M') }}</dd>
+                    <dd class="col-7 text-body">{{ ticket.created_at.strftime('%d %b %Y, %H:%M') }}</dd>
 
                     {% if ticket.accepted_at %}
                         <dt class="col-5 text-muted">Accepted</dt>
-                        <dd class="col-7 text-dark">{{ ticket.accepted_at.strftime('%d %b %Y, %H:%M') }}</dd>
+                        <dd class="col-7 text-body">{{ ticket.accepted_at.strftime('%d %b %Y, %H:%M') }}</dd>
                     {% endif %}
 
                     {% if ticket.started_at %}
                         <dt class="col-5 text-muted">Work Started</dt>
-                        <dd class="col-7 text-dark">{{ ticket.started_at.strftime('%d %b %Y, %H:%M') }}</dd>
+                        <dd class="col-7 text-body">{{ ticket.started_at.strftime('%d %b %Y, %H:%M') }}</dd>
                     {% endif %}
 
                     {% if ticket.resolved_at %}
                         <dt class="col-5 text-muted">Resolved</dt>
-                        <dd class="col-7 text-dark">{{ ticket.resolved_at.strftime('%d %b %Y, %H:%M') }}</dd>
+                        <dd class="col-7 text-body">{{ ticket.resolved_at.strftime('%d %b %Y, %H:%M') }}</dd>
                     {% endif %}
 
                     {% if ticket.closed_at %}
                         <dt class="col-5 text-muted">Closed</dt>
-                        <dd class="col-7 text-dark">{{ ticket.closed_at.strftime('%d %b %Y, %H:%M') }}</dd>
+                        <dd class="col-7 text-body">{{ ticket.closed_at.strftime('%d %b %Y, %H:%M') }}</dd>
                     {% endif %}
                 </dl>
             </div>

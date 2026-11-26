@@ -1,31 +1,36 @@
 {% extends "base.html" %}
 
-{% block title %}Welcome | Phoenix Softech AI Enterprise Help Desk{% endblock %}
+{% block title %}Welcome | Resolvix{% endblock %}
 
 {% block content %}
 <div class="py-4">
-    <!-- Hero Section with AI Network Background -->
+    <!-- ═══════════════════════════════════════════
+         1. HERO SECTION — ENTERPRISE GLASS SHOWCASE
+    ═══════════════════════════════════════════ -->
     <div class="hero-landing-banner">
-        <div class="row align-items-center">
-            <div class="col-lg-7 mb-4 mb-lg-0">
-                <div class="d-inline-flex align-items-center gap-2 mb-3">
-                    <span class="badge bg-primary bg-opacity-25 text-white border border-primary-subtle rounded-pill px-3 py-1.5 fw-semibold">
-                        <i class="bi bi-building me-1"></i> Phoenix Softech
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <div class="glass-flex-wrap mb-3">
+                    <span class="badge bg-primary bg-opacity-25 text-white border border-primary-subtle rounded-pill px-3 py-2 fw-semibold">
+                        <i class="bi bi-building me-1"></i> Demo Company: Phoenix Softech
                     </span>
-                    <span class="badge bg-info bg-opacity-25 text-white border border-info-subtle rounded-pill px-2.5 py-1.5 fw-semibold">
-                        <i class="bi bi-cpu me-1"></i> Gemini Flash + RAG + LinearSVC
+                    <span class="badge bg-info bg-opacity-25 text-white border border-info-subtle rounded-pill px-3 py-2 fw-semibold">
+                        <i class="bi bi-cpu me-1"></i> Gemini AI + RAG + LinearSVC
+                    </span>
+                    <span class="badge bg-success bg-opacity-25 text-white border border-success-subtle rounded-pill px-3 py-2 fw-semibold">
+                        <i class="bi bi-shield-check me-1"></i> Enterprise RBAC
                     </span>
                 </div>
-                
+
                 <h1 class="display-4 fw-bold text-white tracking-tight mb-3 hero-title">
-                    Next-Generation <span class="text-info">AI Enterprise Help Desk</span>
+                    Next-Generation <span class="text-info">Resolvix</span> AI Help Desk
                 </h1>
-                
-                <p class="lead text-light mb-4 pe-lg-4 hero-lead" style="line-height: 1.6; color: #cbd5e1 !important;">
-                    Streamlining <strong>Phoenix Softech</strong> enterprise IT service management through <strong>Google Gemini</strong> conversational reasoning, <strong>TF-IDF RAG Knowledge Base</strong> retrieval, and automated ticket escalation across company managers, internal technicians, and third-party vendor specialists.
+
+                <p class="lead text-light mb-4 pe-lg-4 hero-lead smart-width-prose" style="line-height: 1.65; color: #e2e8f0 !important;">
+                    An intelligent IT service management platform built for enterprise teams (configured with demo company <strong>Phoenix Softech</strong>), combining <strong>Google Gemini</strong> conversational troubleshooting, <strong>TF-IDF RAG Knowledge Base</strong> retrieval, and <strong>Machine Learning</strong> ticket routing across Employees, Technicians, and Managers.
                 </p>
 
-                <div class="d-flex flex-wrap gap-3">
+                <div class="glass-flex-wrap">
                     {% if session.get('user_id') %}
                         {% if session.get('role') == 'ADMIN' %}
                             <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm">
@@ -40,6 +45,9 @@
                                 <i class="bi bi-speedometer2 me-1"></i> Technician Dashboard
                             </a>
                         {% endif %}
+                        <a href="{{ url_for('profile.view_profile') }}" class="btn btn-outline-light btn-lg rounded-pill px-4">
+                            <i class="bi bi-person-circle me-1"></i> My Profile
+                        </a>
                     {% else %}
                         <a href="{{ url_for('auth.signin') }}" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm">
                             <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Portal
@@ -47,170 +55,322 @@
                         <a href="{{ url_for('auth.signup') }}" class="btn btn-outline-light btn-lg rounded-pill px-4">
                             <i class="bi bi-person-plus me-1"></i> Register as Employee
                         </a>
+                        <a href="#workflow" class="btn btn-outline-info btn-lg rounded-pill px-4">
+                            <i class="bi bi-info-circle me-1"></i> How It Works
+                        </a>
                     {% endif %}
                 </div>
             </div>
 
             <!-- Architecture Pipeline Card (Glass Panel) -->
             <div class="col-lg-5">
-                <div class="glass-panel-dark p-4">
-                    <div class="d-flex align-items-center justify-content-between border-bottom border-light border-opacity-10 pb-3 mb-3">
-                        <div class="d-flex align-items-center">
-                            <div class="stat-icon bg-info bg-opacity-20 text-info me-2 rounded-circle" style="width: 38px; height: 38px;">
+                <div class="glass-panel-dark p-4 rounded-4">
+                    <div class="d-flex align-items-center justify-content-between gap-2 border-bottom border-light border-opacity-10 pb-3 mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="d-flex align-items-center justify-content-center bg-info bg-opacity-20 text-info rounded-circle flex-shrink-0" style="width: 40px; height: 40px;">
                                 <i class="bi bi-diagram-3-fill fs-5"></i>
                             </div>
                             <div>
-                                <span class="fw-bold small text-uppercase text-white d-block">AI Decision Pipeline</span>
-                                <span class="text-light small opacity-75" style="font-size: 0.75rem;">End-to-End Resolution Architecture</span>
+                                <span class="fw-bold small text-uppercase text-white d-block" style="letter-spacing: 0.04em;">AI Decision Pipeline</span>
+                                <span class="text-light small opacity-75 d-block" style="font-size: 0.75rem;">End-to-End Resolution Architecture</span>
                             </div>
                         </div>
-                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1 d-inline-flex align-items-center gap-1.5">
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 d-inline-flex align-items-center gap-2 flex-shrink-0">
                             <span class="status-dot bg-success"></span> Live Pipeline
                         </span>
                     </div>
 
-                    <div class="vstack gap-2.5">
-                        <div class="p-2.5 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10 d-flex align-items-center hover-lift">
-                            <div class="stat-icon bg-primary bg-opacity-25 text-white me-3 rounded-circle" style="width: 36px; height: 36px;">
+                    <div class="d-flex flex-column gap-3" id="pipelineStepsList">
+                        <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10 d-flex align-items-start gap-3 pipeline-step-interactive active-step"
+                             data-pipeline-detail="Stage 1 · Cosine similarity search across 8 curated IT domains in &lt; 45ms.">
+                            <div class="d-flex align-items-center justify-content-center bg-primary bg-opacity-25 text-white rounded-circle flex-shrink-0" style="width: 38px; height: 38px;">
                                 <i class="bi bi-chat-dots-fill fs-6"></i>
                             </div>
-                            <div>
-                                <div class="fw-bold small text-white">1. Employee Query &amp; RAG</div>
-                                <div class="text-light small opacity-75" style="font-size: 0.78rem;">TF-IDF vector matching over 8 enterprise IT domains.</div>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="fw-bold small text-white mb-1">1. Employee Query &amp; RAG</div>
+                                <div class="text-light small opacity-75" style="font-size: 0.78rem; line-height: 1.4;">TF-IDF vector matching over 8 enterprise IT domains.</div>
                             </div>
                         </div>
 
-                        <div class="p-2.5 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10 d-flex align-items-center hover-lift">
-                            <div class="stat-icon bg-info bg-opacity-25 text-white me-3 rounded-circle" style="width: 36px; height: 36px;">
+                        <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10 d-flex align-items-start gap-3 pipeline-step-interactive"
+                             data-pipeline-detail="Stage 2 · Google Gemini synthesizes grounded step-by-step fixes with automatic fallback.">
+                            <div class="d-flex align-items-center justify-content-center bg-info bg-opacity-25 text-white rounded-circle flex-shrink-0" style="width: 38px; height: 38px;">
                                 <i class="bi bi-gem fs-6"></i>
                             </div>
-                            <div>
-                                <div class="fw-bold small text-white">2. Gemini Flash Solution</div>
-                                <div class="text-light small opacity-75" style="font-size: 0.78rem;">Grounded conversational troubleshooting with local fallback.</div>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="fw-bold small text-white mb-1">2. Gemini Flash Solution</div>
+                                <div class="text-light small opacity-75" style="font-size: 0.78rem; line-height: 1.4;">Grounded conversational troubleshooting with local fallback.</div>
                             </div>
                         </div>
 
-                        <div class="p-2.5 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10 d-flex align-items-center hover-lift">
-                            <div class="stat-icon bg-warning bg-opacity-25 text-white me-3 rounded-circle" style="width: 36px; height: 36px;">
+                        <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10 d-flex align-items-start gap-3 pipeline-step-interactive"
+                             data-pipeline-detail="Stage 3 · Calibrated LinearSVC predicts department queue, priority, and SLA tier.">
+                            <div class="d-flex align-items-center justify-content-center bg-warning bg-opacity-25 text-white rounded-circle flex-shrink-0" style="width: 38px; height: 38px;">
                                 <i class="bi bi-cpu-fill fs-6"></i>
                             </div>
-                            <div>
-                                <div class="fw-bold small text-white">3. LinearSVC Auto-Classification</div>
-                                <div class="text-light small opacity-75" style="font-size: 0.78rem;">Calibrated queue routing &amp; priority prediction on escalation.</div>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="fw-bold small text-white mb-1">3. LinearSVC Auto-Classification</div>
+                                <div class="text-light small opacity-75" style="font-size: 0.78rem; line-height: 1.4;">Calibrated queue routing &amp; priority prediction on escalation.</div>
                             </div>
                         </div>
 
-                        <div class="p-2.5 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10 d-flex align-items-center hover-lift">
-                            <div class="stat-icon bg-success bg-opacity-25 text-white me-3 rounded-circle" style="width: 36px; height: 36px;">
+                        <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-10 d-flex align-items-start gap-3 pipeline-step-interactive"
+                             data-pipeline-detail="Stage 4 · Assigns least-loaded technician in the predicted queue or flags Manager triage.">
+                            <div class="d-flex align-items-center justify-content-center bg-success bg-opacity-25 text-white rounded-circle flex-shrink-0" style="width: 38px; height: 38px;">
                                 <i class="bi bi-people-fill fs-6"></i>
                             </div>
-                            <div>
-                                <div class="fw-bold small text-white">4. Workload-Aware Dispatch</div>
-                                <div class="text-light small opacity-75" style="font-size: 0.78rem;">Automatic least-loaded technician routing or manager triage.</div>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="fw-bold small text-white mb-1">4. Workload-Aware Dispatch</div>
+                                <div class="text-light small opacity-75" style="font-size: 0.78rem; line-height: 1.4;">Automatic least-loaded technician routing or manager triage.</div>
                             </div>
                         </div>
+                    </div>
+                    <div class="pipeline-detail-bar mt-3 d-flex align-items-center gap-2" id="pipelineDetailBar">
+                        <i class="bi bi-lightning-charge-fill text-info flex-shrink-0"></i>
+                        <span id="pipelineDetailText">Stage 1 · Cosine similarity search across 8 curated IT domains in &lt; 45ms.</span>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Live Performance Metrics Strip -->
-    <div class="row g-3 py-3 mb-2">
-        <div class="col-6 col-md-3">
-            <div class="card card-enterprise hover-lift p-3 text-center h-100">
-                <div class="d-flex align-items-center justify-content-center mb-1">
-                    <i class="bi bi-database-fill-check text-primary me-1.5 fs-5"></i>
-                    <div class="fs-4 fw-bold text-primary">25,000+</div>
-                </div>
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Training Records</div>
+    <!-- ═══════════════════════════════════════════
+         2. LIVE SYSTEM METRICS STRIP
+    ═══════════════════════════════════════════ -->
+    <div class="glass-auto-grid-sm py-2 mb-4 reveal-on-scroll">
+        <div class="card card-enterprise hover-lift p-3 text-center h-100">
+            <div class="d-flex align-items-center justify-content-center mb-1 gap-2">
+                <i class="bi bi-database-fill-check text-primary fs-5"></i>
+                <div class="fs-4 fw-bold text-primary" data-countup="25000" data-suffix="+">25,000+</div>
             </div>
+            <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Training Records</div>
         </div>
-        <div class="col-6 col-md-3">
-            <div class="card card-enterprise hover-lift p-3 text-center h-100">
-                <div class="d-flex align-items-center justify-content-center mb-1">
-                    <i class="bi bi-journal-bookmark-fill text-success me-1.5 fs-5"></i>
-                    <div class="fs-4 fw-bold text-success">8 Domains</div>
-                </div>
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">RAG Knowledge Base</div>
+        <div class="card card-enterprise hover-lift p-3 text-center h-100">
+            <div class="d-flex align-items-center justify-content-center mb-1 gap-2">
+                <i class="bi bi-journal-bookmark-fill text-success fs-5"></i>
+                <div class="fs-4 fw-bold text-success" data-countup="8" data-suffix=" Domains">8 Domains</div>
             </div>
+            <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">RAG Knowledge Base</div>
         </div>
-        <div class="col-6 col-md-3">
-            <div class="card card-enterprise hover-lift p-3 text-center h-100">
-                <div class="d-flex align-items-center justify-content-center mb-1">
-                    <i class="bi bi-lightning-charge-fill text-info me-1.5 fs-5"></i>
-                    <div class="fs-4 fw-bold text-info">&lt; 1.5s</div>
-                </div>
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Self-Service Speed</div>
+        <div class="card card-enterprise hover-lift p-3 text-center h-100">
+            <div class="d-flex align-items-center justify-content-center mb-1 gap-2">
+                <i class="bi bi-lightning-charge-fill text-info fs-5"></i>
+                <div class="fs-4 fw-bold text-info">&lt; 1.5s</div>
             </div>
+            <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Self-Service Speed</div>
         </div>
-        <div class="col-6 col-md-3">
-            <div class="card card-enterprise hover-lift p-3 text-center h-100">
-                <div class="d-flex align-items-center justify-content-center mb-1">
-                    <i class="bi bi-shield-check text-warning me-1.5 fs-5"></i>
-                    <div class="fs-4 fw-bold text-warning">100%</div>
-                </div>
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Audit Traceability</div>
+        <div class="card card-enterprise hover-lift p-3 text-center h-100">
+            <div class="d-flex align-items-center justify-content-center mb-1 gap-2">
+                <i class="bi bi-shield-check text-warning fs-5"></i>
+                <div class="fs-4 fw-bold text-warning" data-countup="100" data-suffix="%">100%</div>
             </div>
+            <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem;">Audit Traceability</div>
         </div>
     </div>
 
-    <!-- Features Overview Grid -->
-    <div class="row g-4 py-4 border-top">
-        <div class="col-md-4">
-            <div class="card card-enterprise hover-lift h-100 p-4">
-                <div class="stat-icon bg-primary bg-opacity-10 text-primary mb-3">
-                    <i class="bi bi-robot"></i>
-                </div>
-                <h4 class="fw-bold fs-5 text-dark">Conversational AI Chatbot</h4>
-                <p class="text-muted small mb-0">
-                    Employees can submit IT complaints in natural language. Powered by Gemini 1.5 Flash and RAG knowledge retrieval to resolve VPN, hardware, network, and software tickets instantly without manual triage.
-                </p>
-            </div>
+    <!-- ═══════════════════════════════════════════
+         3. HOW THE APP WORKS (WORKFLOW & LIFECYCLE)
+    ═══════════════════════════════════════════ -->
+    <section id="workflow" class="py-4 mb-3 reveal-on-scroll">
+        <div class="text-center mb-4">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1 mb-2 fw-semibold">
+                <i class="bi bi-diagram-3 me-1"></i> System Architecture &amp; Workflow
+            </span>
+            <h2 class="fw-bold text-body mb-1">How Resolvix Works</h2>
+            <p class="text-muted small mx-auto smart-width-prose">
+                Every IT complaint follows a structured, auditable AI-first resolution flow before dispatching a technician.
+            </p>
         </div>
-        <div class="col-md-4">
-            <div class="card card-enterprise hover-lift h-100 p-4">
-                <div class="stat-icon bg-warning bg-opacity-10 text-warning mb-3">
-                    <i class="bi bi-cpu"></i>
-                </div>
-                <h4 class="fw-bold fs-5 text-dark">ML Classification &amp; Audit</h4>
-                <p class="text-muted small mb-0">
-                    When self-service cannot resolve the issue, dual LinearSVC models analyze symptoms to auto-predict the target department queue and priority level, with live confidence percentage logged to the audit database.
-                </p>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card card-enterprise hover-lift h-100 p-4">
-                <div class="stat-icon bg-success bg-opacity-10 text-success mb-3">
-                    <i class="bi bi-shield-lock-fill"></i>
-                </div>
-                <h4 class="fw-bold fs-5 text-dark">Secure &amp; Role-Governed</h4>
-                <p class="text-muted small mb-0">
-                    Enterprise RBAC security, CSRF token verification, password strength requirements, parameterized MySQL queries, and full ticket state lifecycle auditing (Accepted &rarr; In Progress &rarr; Resolved &rarr; Closed).
-                </p>
-            </div>
-        </div>
-    </div>
 
-    <!-- Default Test Accounts Callout -->
-    <div class="card border-0 bg-dark text-white rounded-4 p-4 shadow-sm my-4">
-        <div class="row align-items-center">
-            <div class="col-lg-8 mb-3 mb-lg-0">
-                <h5 class="fw-bold text-primary mb-1"><i class="bi bi-key-fill me-2"></i> Demo &amp; Review Credentials</h5>
-                <p class="text-secondary small mb-0">Pre-configured testing accounts for academic and project evaluation:</p>
-                <div class="d-flex flex-wrap gap-2 mt-2 font-monospace small">
-                    <span class="badge bg-danger">Manager (Admin): admin@aihelpdesk.local / Admin@12345</span>
-                    <span class="badge bg-primary">Employee: employee1@example.com / Employee@12345</span>
-                    <span class="badge bg-success">Internal Tech: technician1@sample.com / Technician@12345</span>
-                    <span class="badge bg-warning text-dark">Third-Party Tech: thirdparty.alex@hardwarevendor.com / Technician@12345</span>
+        <div class="glass-auto-grid mb-4">
+            <div class="card card-enterprise hover-lift p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-chat-left-text-fill"></i></span>
+                    <span class="badge bg-primary-subtle text-primary font-monospace">STEP 01</span>
+                </div>
+                <h5 class="fw-bold text-body">Complaint Intake</h5>
+                <p class="text-muted small mb-0">Employees describe VPN, Wi-Fi, hardware, or software issues in natural English inside the AI chat.</p>
+            </div>
+
+            <div class="card card-enterprise hover-lift p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-robot"></i></span>
+                    <span class="badge bg-info-subtle text-info font-monospace">STEP 02</span>
+                </div>
+                <h5 class="fw-bold text-body">RAG + Gemini Solution</h5>
+                <p class="text-muted small mb-0">TF-IDF searches approved IT runbooks and Gemini provides clear, step-by-step troubleshooting fixes.</p>
+            </div>
+
+            <div class="card card-enterprise hover-lift p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-cpu-fill"></i></span>
+                    <span class="badge bg-warning-subtle text-warning font-monospace">STEP 03</span>
+                </div>
+                <h5 class="fw-bold text-body">ML Prediction &amp; Confirm</h5>
+                <p class="text-muted small mb-0">If unresolved, dual LinearSVC models predict department queue &amp; priority for employee confirmation.</p>
+            </div>
+
+            <div class="card card-enterprise hover-lift p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-check2-circle"></i></span>
+                    <span class="badge bg-success-subtle text-success font-monospace">STEP 04</span>
+                </div>
+                <h5 class="fw-bold text-body">Technician Resolution</h5>
+                <p class="text-muted small mb-0">Tickets route to available specialists with real-time SLA tracking, notes, and closure audit logs.</p>
+            </div>
+        </div>
+
+        <!-- Clean Ticket State Lifecycle Bar -->
+        <div class="card card-enterprise p-3 px-4">
+            <div class="glass-flex-between">
+                <div class="small fw-bold text-uppercase text-muted">
+                    <i class="bi bi-arrow-repeat text-primary me-1"></i> Ticket Lifecycle States:
+                </div>
+                <div class="glass-flex-wrap small">
+                    <span class="badge status-pending px-3 py-1.5">Pending</span>
+                    <i class="bi bi-chevron-right text-muted small"></i>
+                    <span class="badge status-accepted px-3 py-1.5">Accepted</span>
+                    <i class="bi bi-chevron-right text-muted small"></i>
+                    <span class="badge status-in_progress px-3 py-1.5">In Progress</span>
+                    <i class="bi bi-chevron-right text-muted small"></i>
+                    <span class="badge status-resolved px-3 py-1.5">Resolved</span>
+                    <i class="bi bi-chevron-right text-muted small"></i>
+                    <span class="badge status-closed px-3 py-1.5">Closed</span>
                 </div>
             </div>
-            <div class="col-lg-4 text-lg-end">
-                <a href="{{ url_for('auth.signin') }}" class="btn btn-primary rounded-pill px-4">
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         4. HOW TO USE THIS APP (NEAT ROLE GUIDE)
+    ═══════════════════════════════════════════ -->
+    <section id="features" class="py-4 border-top">
+        <div class="text-center mb-4">
+            <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-3 py-1 mb-2 fw-semibold">
+                <i class="bi bi-compass me-1"></i> Quick User Guide
+            </span>
+            <h2 class="fw-bold text-body mb-1">How to Use the Platform</h2>
+            <p class="text-muted small mx-auto smart-width-prose">
+                Each user role gets a dedicated workspace tailored to their daily responsibilities.
+            </p>
+        </div>
+
+        <div class="glass-auto-grid-md mb-4">
+            <!-- Employee Guide -->
+            <div class="card card-enterprise hover-lift h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold fs-5 text-body mb-0">For Employees</h4>
+                        <span class="small text-muted">Self-Service &amp; Ticket Tracking</span>
+                    </div>
+                </div>
+                <ul class="list-unstyled small text-muted mb-0 vstack gap-2">
+                    <li><i class="bi bi-check-circle-fill text-primary me-2"></i>Register and sign in once approved by Manager.</li>
+                    <li><i class="bi bi-check-circle-fill text-primary me-2"></i>Open <strong>AI Assistant</strong> to troubleshoot issues instantly.</li>
+                    <li><i class="bi bi-check-circle-fill text-primary me-2"></i>Confirm ML queue &amp; priority if ticket escalation is needed.</li>
+                    <li><i class="bi bi-check-circle-fill text-primary me-2"></i>Upload your photo &amp; request profile updates under <strong>My Profile</strong>.</li>
+                </ul>
+            </div>
+
+            <!-- Technician Guide -->
+            <div class="card card-enterprise hover-lift h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                        <i class="bi bi-tools"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold fs-5 text-body mb-0">For Technicians</h4>
+                        <span class="small text-muted">Internal &amp; Third-Party Specialists</span>
+                    </div>
+                </div>
+                <ul class="list-unstyled small text-muted mb-0 vstack gap-2">
+                    <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Monitor assigned tickets &amp; unassigned department queues.</li>
+                    <li><i class="bi bi-check-circle-fill text-warning me-2"></i><strong>Claim</strong> open tickets or <strong>Accept / Reject</strong> assignments.</li>
+                    <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Update progress status and post technical resolution notes.</li>
+                    <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Manage your profile photo &amp; request detail updates anytime.</li>
+                </ul>
+            </div>
+
+            <!-- Manager / Admin Guide -->
+            <div class="card card-enterprise hover-lift h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="stat-icon bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold fs-5 text-body mb-0">For Managers (Admin)</h4>
+                        <span class="small text-muted">Governance, AI &amp; Analytics</span>
+                    </div>
+                </div>
+                <ul class="list-unstyled small text-muted mb-0 vstack gap-2">
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Approve new employee accounts &amp; profile update requests.</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Add technicians, assign queues, and oversee ticket SLAs.</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Curate troubleshooting articles in the <strong>RAG Knowledge Base</strong>.</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Generate live <strong>Executive PDF / CSV Reports</strong> &amp; ML audits.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Compact Technology Stack Summary -->
+        <div class="card card-enterprise p-3 px-4 mb-4">
+            <div class="glass-flex-between">
+                <div class="small fw-bold text-uppercase text-muted">
+                    <i class="bi bi-layers-fill text-info me-1"></i> Built With:
+                </div>
+                <div class="glass-flex-wrap small">
+                    <span class="badge glass-badge border text-body px-3 py-1.5"><i class="bi bi-filetype-py me-1 text-primary"></i>Python &amp; Flask</span>
+                    <span class="badge glass-badge border text-body px-3 py-1.5"><i class="bi bi-database me-1 text-success"></i>MySQL</span>
+                    <span class="badge glass-badge border text-body px-3 py-1.5"><i class="bi bi-stars me-1 text-info"></i>Google Gemini + RAG</span>
+                    <span class="badge glass-badge border text-body px-3 py-1.5"><i class="bi bi-cpu me-1 text-warning"></i>Scikit-Learn LinearSVC</span>
+                    <span class="badge glass-badge border text-body px-3 py-1.5"><i class="bi bi-shield-check me-1 text-danger"></i>CSRF + PBKDF2 + RBAC</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         5. DEMO & REVIEW CREDENTIALS
+    ═══════════════════════════════════════════ -->
+    <div class="card card-enterprise rounded-4 p-4 shadow-sm my-3 reveal-on-scroll">
+        <div class="glass-flex-between">
+            <div class="mb-2 mb-lg-0">
+                <h5 class="fw-bold text-primary mb-1"><i class="bi bi-key-fill me-2"></i> Demo Company (Phoenix Softech) &amp; Review Credentials</h5>
+                <p class="text-muted small mb-2">Pre-configured demo company accounts for evaluation:</p>
+                <div class="glass-flex-wrap font-monospace small">
+                    <span class="badge" style="background: rgba(239,68,68,0.18); color: #ef4444; border: 1px solid rgba(239,68,68,0.3);">Manager (Admin): admin@aihelpdesk.local / Admin@12345</span>
+                    <span class="badge" style="background: rgba(37,99,235,0.18); color: #2563eb; border: 1px solid rgba(37,99,235,0.3);">Employee: employee1@example.com / Employee@12345</span>
+                    <span class="badge" style="background: rgba(16,185,129,0.18); color: #10b981; border: 1px solid rgba(16,185,129,0.3);">Internal Tech: technician1@sample.com / Technician@12345</span>
+                    <span class="badge" style="background: rgba(245,158,11,0.18); color: #d97706; border: 1px solid rgba(245,158,11,0.3);">Third-Party Tech: thirdparty.alex@hardwarevendor.com / Technician@12345</span>
+                </div>
+            </div>
+            <div>
+                <a href="{{ url_for('auth.signin') }}" class="btn btn-primary rounded-pill px-4 text-nowrap">
                     Sign In Now <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const steps = document.querySelectorAll(".pipeline-step-interactive");
+    const detailText = document.getElementById("pipelineDetailText");
+    if (!steps.length || !detailText) return;
+    steps.forEach(function(step) {
+        function activate() {
+            steps.forEach(function(s) { s.classList.remove("active-step"); });
+            step.classList.add("active-step");
+            detailText.textContent = step.getAttribute("data-pipeline-detail") || "";
+        }
+        step.addEventListener("click", activate);
+        step.addEventListener("mouseenter", activate);
+    });
+});
+</script>
 {% endblock %}

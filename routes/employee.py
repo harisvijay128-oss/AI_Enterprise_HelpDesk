@@ -2,6 +2,7 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 from services.ticket_service import add_ticket_comment, create_ticket, employee_can_access, get_ticket, list_employee_tickets, ticket_history, transition_ticket
 from services.ml_service import predict_ticket
 from utils.decorators import role_required
+from utils.security import sanitize_text, check_rate_limit
 
 employee_bp = Blueprint("employee", __name__, url_prefix="/employee")
 
@@ -19,9 +20,12 @@ def tickets():
 @employee_bp.route("/api/predict", methods=["POST"])
 @role_required("EMPLOYEE")
 def api_predict():
+    allowed, wait_sec = check_rate_limit("emp_predict", str(session["user_id"]), max_requests=30, window_seconds=60)
+    if not allowed:
+        return jsonify({"success": False, "error": f"Rate limit reached. Please wait {wait_sec}s."}), 429
     data = request.get_json(silent=True) or request.form
-    subject = data.get("subject", "").strip()
-    description = data.get("description", "").strip()
+    subject = sanitize_text(data.get("subject", ""), max_length=255)
+    description = sanitize_text(data.get("description", ""), max_length=4000)
     if not subject and not description:
         return jsonify({"success": False, "error": "Subject or description required"}), 400
     pred = predict_ticket(subject, description)
@@ -33,13 +37,22 @@ def api_predict():
         "priority_confidence": pred["priority_confidence"]
     })
 
+@employee_bp.route("/create")
+@role_required("EMPLOYEE")
+def create_redirect():
+    """Alias redirect so /employee/create resolves cleanly to /employee/tickets/create."""
+    return redirect(url_for("employee.create"))
+
+
 @employee_bp.route("/tickets/create", methods=["GET", "POST"])
 @role_required("EMPLOYEE")
 def create():
     if request.method == "GET":
         return render_template("employee/create_ticket.html")
-    subject, description = request.form.get("subject", "").strip(), request.form.get("description", "").strip()
-    queue, priority = request.form.get("queue", "").strip(), request.form.get("priority", "MEDIUM").upper()
+    subject = sanitize_text(request.form.get("subject", ""), max_length=255)
+    description = sanitize_text(request.form.get("description", ""), max_length=4000)
+    queue = sanitize_text(request.form.get("queue", ""), max_length=100)
+    priority = sanitize_text(request.form.get("priority", "MEDIUM"), max_length=20).upper()
     if not subject or not description:
         flash("Subject and description are required.", "danger")
         return render_template("employee/create_ticket.html")
@@ -78,7 +91,7 @@ def add_comment(ticket_id):
     if not employee_can_access(ticket_id, session["user_id"]):
         flash("Ticket not found or permission denied.", "danger")
         return redirect(url_for("employee.tickets"))
-    comment = request.form.get("comment", "")
+    comment = sanitize_text(request.form.get("comment", ""), max_length=2000)
     success, message = add_ticket_comment(ticket_id, session["user_id"], comment)
     flash(message, "success" if success else "danger")
     return redirect(url_for("employee.ticket_detail", ticket_id=ticket_id))

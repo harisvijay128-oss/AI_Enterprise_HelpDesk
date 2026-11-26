@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from database.database import get_db
 from utils.decorators import login_required, role_required
-from utils.security import hash_password
+from utils.security import hash_password, validate_password_strength, sanitize_text
 from services.ticket_service import (
     active_technicians,
     add_ticket_comment,
@@ -15,6 +15,7 @@ import json
 import re
 from services.assignment_service import auto_assign_ticket, suggest_technician_for_ticket
 from services.rag_service import refresh_knowledge_base_cache
+from services.notification_service import create_notification
 
 
 admin_bp = Blueprint(
@@ -341,29 +342,30 @@ def create_technician():
     if request.method == "GET":
         return render_template("admin/create_technician.html")
 
-    full_name = request.form.get("full_name", "").strip()
-    email = request.form.get("email", "").strip().lower()
+    full_name = sanitize_text(request.form.get("full_name", ""), max_length=120)
+    email = sanitize_text(request.form.get("email", ""), max_length=150).lower()
     password = request.form.get("password", "")
-    employee_id = request.form.get("employee_id", "").strip()
-    department = request.form.get("department", "").strip()
-    phone = request.form.get("phone", "").strip()
-    technician_type = request.form.get("technician_type", "INTERNAL").strip()
+    employee_id = sanitize_text(request.form.get("employee_id", ""), max_length=50)
+    department = sanitize_text(request.form.get("department", ""), max_length=100)
+    phone = sanitize_text(request.form.get("phone", ""), max_length=30)
+    technician_type = sanitize_text(request.form.get("technician_type", "INTERNAL"), max_length=20)
     if technician_type not in ("INTERNAL", "THIRD_PARTY"):
         technician_type = "INTERNAL"
 
-    custom_org = request.form.get("organization", "").strip()
+    custom_org = sanitize_text(request.form.get("organization", ""), max_length=120)
     organization = custom_org if custom_org else ("Phoenix Softech" if technician_type == "INTERNAL" else "Third-Party Service Provider")
 
     if not full_name:
         flash("Full name is required.", "danger")
         return redirect(url_for("admin.create_technician"))
 
-    if not email:
-        flash("Email is required.", "danger")
+    if not email or "@" not in email:
+        flash("Valid email is required.", "danger")
         return redirect(url_for("admin.create_technician"))
 
-    if len(password) < 8:
-        flash("Password must contain at least 8 characters.", "danger")
+    valid_pass, pass_msg = validate_password_strength(password)
+    if not valid_pass:
+        flash(pass_msg, "danger")
         return redirect(url_for("admin.create_technician"))
 
     db = get_db()
@@ -527,7 +529,7 @@ def transition(ticket_id):
 @login_required
 @role_required("ADMIN")
 def add_comment(ticket_id):
-    comment = request.form.get("comment", "")
+    comment = sanitize_text(request.form.get("comment", ""), max_length=2000)
     success, message = add_ticket_comment(ticket_id, session["user_id"], comment)
     flash(message, "success" if success else "danger")
     return redirect(url_for("admin.ticket_detail", ticket_id=ticket_id))
@@ -616,12 +618,12 @@ def knowledge_base():
 @role_required("ADMIN")
 def create_knowledge_article():
     """Create a new knowledge base article and refresh the vector index."""
-    title = request.form.get("title", "").strip()
-    category = request.form.get("category", "").strip()
-    keywords = request.form.get("keywords", "").strip()
-    symptoms = request.form.get("symptoms", "").strip()
-    steps_raw = request.form.get("resolution_steps", "").strip()
-    kb_code = request.form.get("kb_code", "").strip()
+    title = sanitize_text(request.form.get("title", ""), max_length=200)
+    category = sanitize_text(request.form.get("category", ""), max_length=100)
+    keywords = sanitize_text(request.form.get("keywords", ""), max_length=500)
+    symptoms = sanitize_text(request.form.get("symptoms", ""), max_length=500)
+    steps_raw = sanitize_text(request.form.get("resolution_steps", ""), max_length=4000)
+    kb_code = sanitize_text(request.form.get("kb_code", ""), max_length=40)
 
     if not title or not category or not steps_raw:
         flash("Title, Category, and Resolution Steps are required.", "danger")
@@ -665,11 +667,11 @@ def create_knowledge_article():
 @role_required("ADMIN")
 def edit_knowledge_article(article_id):
     """Update an existing knowledge base article."""
-    title = request.form.get("title", "").strip()
-    category = request.form.get("category", "").strip()
-    keywords = request.form.get("keywords", "").strip()
-    symptoms = request.form.get("symptoms", "").strip()
-    steps_raw = request.form.get("resolution_steps", "").strip()
+    title = sanitize_text(request.form.get("title", ""), max_length=200)
+    category = sanitize_text(request.form.get("category", ""), max_length=100)
+    keywords = sanitize_text(request.form.get("keywords", ""), max_length=500)
+    symptoms = sanitize_text(request.form.get("symptoms", ""), max_length=500)
+    steps_raw = sanitize_text(request.form.get("resolution_steps", ""), max_length=4000)
 
     if not title or not category or not steps_raw:
         flash("Title, Category, and Resolution Steps are required.", "danger")
@@ -740,3 +742,148 @@ def delete_knowledge_article(article_id):
         flash(f"Error deleting article: {e}", "danger")
 
     return redirect(url_for("admin.knowledge_base"))
+
+
+# ============================================================
+# PROFILE UPDATE REQUESTS (ADMIN APPROVAL WORKFLOW)
+# ============================================================
+
+@admin_bp.route("/profile-requests")
+@admin_bp.route("/profile-requests/")
+@login_required
+@role_required("ADMIN")
+def profile_requests():
+    """List pending and reviewed user profile update requests for Admin approval."""
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute(
+        """
+        SELECT r.*,
+               u.full_name AS current_full_name,
+               u.email AS user_email,
+               u.role AS user_role,
+               u.department AS current_department,
+               u.phone AS current_phone,
+               u.organization AS current_organization,
+               u.profile_photo,
+               adm.full_name AS reviewer_name
+        FROM profile_update_requests r
+        JOIN users u ON u.id = r.user_id
+        LEFT JOIN users adm ON adm.id = r.reviewed_by
+        ORDER BY FIELD(r.status, 'PENDING', 'APPROVED', 'REJECTED'), r.created_at DESC
+        LIMIT 100
+        """
+    )
+    requests_list = cursor.fetchall()
+    cursor.close()
+
+    pending_count = sum(1 for item in requests_list if item["status"] == "PENDING")
+    return render_template(
+        "admin/profile_requests.html",
+        profile_requests=requests_list,
+        pending_count=pending_count,
+    )
+
+
+@admin_bp.route("/profile-requests/<int:req_id>/approve", methods=["POST"])
+@login_required
+@role_required("ADMIN")
+def approve_profile_request(req_id):
+    """Approve a user's profile update request and apply changes to users table."""
+    admin_note = sanitize_text(request.form.get("admin_note", ""), max_length=500)
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute(
+        "SELECT * FROM profile_update_requests WHERE id = %s LIMIT 1",
+        (req_id,),
+    )
+    req_row = cursor.fetchone()
+
+    if not req_row or req_row["status"] != "PENDING":
+        cursor.close()
+        flash("Profile update request not found or already reviewed.", "warning")
+        return redirect(url_for("admin.profile_requests"))
+
+    cursor.execute(
+        """
+        UPDATE users
+        SET full_name = %s,
+            department = %s,
+            phone = %s,
+            organization = %s
+        WHERE id = %s
+        """,
+        (
+            req_row["requested_full_name"],
+            req_row["requested_department"],
+            req_row["requested_phone"],
+            req_row["requested_organization"],
+            req_row["user_id"],
+        ),
+    )
+
+    cursor.execute(
+        """
+        UPDATE profile_update_requests
+        SET status = 'APPROVED',
+            admin_note = %s,
+            reviewed_by = %s,
+            reviewed_at = CURRENT_TIMESTAMP
+        WHERE id = %s
+        """,
+        (admin_note or "Approved by administrator", session["user_id"], req_id),
+    )
+    db.commit()
+    cursor.close()
+
+    create_notification(
+        req_row["user_id"],
+        "Profile Update Approved",
+        "Your requested profile detail changes have been approved and updated.",
+        "SYSTEM",
+    )
+    flash("Profile update request approved and user details updated.", "success")
+    return redirect(url_for("admin.profile_requests"))
+
+
+@admin_bp.route("/profile-requests/<int:req_id>/reject", methods=["POST"])
+@login_required
+@role_required("ADMIN")
+def reject_profile_request(req_id):
+    """Reject a user's profile update request without altering user details."""
+    admin_note = sanitize_text(request.form.get("admin_note", ""), max_length=500)
+    db = get_db()
+    cursor = db.cursor()
+    cursor.execute(
+        "SELECT * FROM profile_update_requests WHERE id = %s LIMIT 1",
+        (req_id,),
+    )
+    req_row = cursor.fetchone()
+
+    if not req_row or req_row["status"] != "PENDING":
+        cursor.close()
+        flash("Profile update request not found or already reviewed.", "warning")
+        return redirect(url_for("admin.profile_requests"))
+
+    cursor.execute(
+        """
+        UPDATE profile_update_requests
+        SET status = 'REJECTED',
+            admin_note = %s,
+            reviewed_by = %s,
+            reviewed_at = CURRENT_TIMESTAMP
+        WHERE id = %s
+        """,
+        (admin_note or "Declined by administrator", session["user_id"], req_id),
+    )
+    db.commit()
+    cursor.close()
+
+    create_notification(
+        req_row["user_id"],
+        "Profile Update Declined",
+        f"Your profile update request was declined. {admin_note}".strip(),
+        "SYSTEM",
+    )
+    flash("Profile update request declined.", "info")
+    return redirect(url_for("admin.profile_requests"))
